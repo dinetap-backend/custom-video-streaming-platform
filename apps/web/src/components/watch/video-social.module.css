@@ -1,0 +1,404 @@
+.social {
+  margin: 0 4px 28px;
+  padding: 22px;
+  border: 1px solid #253044;
+  border-radius: 14px;
+  background: #111824;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: #91a0b7;
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+}
+
+.header h2,
+.comments h3 {
+  margin: 0;
+  color: #f0f3f8;
+  font-size: 1.15rem;
+  letter-spacing: -0.025em;
+}
+
+.authPanel {
+  display: grid;
+  grid-template-columns: minmax(140px, 0.4fr) minmax(0, 1fr);
+  gap: 20px;
+  padding: 16px;
+  border: 1px solid #293549;
+  border-radius: 12px;
+  background: #0c121c;
+}
+
+.authTabs {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.authTabs button,
+.secondaryButton,
+.commentActions button {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #aab7ca;
+  cursor: pointer;
+  font: inherit;
+}
+
+.authTabs button {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 0.84rem;
+}
+
+.authTabs button[aria-pressed="true"] {
+  border-color: #394a6b;
+  background: #1b2940;
+  color: #eff3fb;
+}
+
+.authForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+
+.authForm label {
+  display: grid;
+  gap: 6px;
+  color: #aab7ca;
+  font-size: 0.75rem;
+}
+
+.authForm input,
+.commentForm textarea,
+.editForm textarea {
+  width: 100%;
+  border: 1px solid #344158;
+  border-radius: 8px;
+  background: #111a28;
+  color: #f0f3f8;
+  font: inherit;
+}
+
+.authForm input {
+  min-height: 40px;
+  padding: 9px 10px;
+}
+
+.authForm input:focus,
+.commentForm textarea:focus,
+.editForm textarea:focus {
+  border-color: #849bff;
+  outline: 2px solid rgb(132 155 255 / 20%);
+}
+
+.hint {
+  grid-column: 1 / -1;
+  margin: -4px 0 0;
+  color: #91a0b7;
+  font-size: 0.72rem;
+}
+
+.primaryButton,
+.secondaryButton {
+  min-height: 40px;
+  padding: 9px 13px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.primaryButton {
+  border: 1px solid #7188ee;
+  border-radius: 8px;
+  background: #546bd0;
+  color: #fff;
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: #657be0;
+}
+
+.secondaryButton {
+  border-color: #39465b;
+  color: #c1ccdc;
+}
+
+.primaryButton:disabled,
+.reactionButton:disabled,
+.secondaryButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.signedIn,
+.signInPrompt,
+.notice,
+.error {
+  margin: 0;
+  color: #aab7ca;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.signedIn {
+  margin-bottom: 14px;
+}
+
+.signedIn strong {
+  color: #e7edf7;
+}
+
+.analytics {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid #334466;
+  border-radius: 11px;
+  background: #101a2a;
+}
+
+.analyticsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.analyticsHeader h3 {
+  margin: 0;
+  color: #f0f3f8;
+  font-size: 0.96rem;
+}
+
+.analyticsLoading {
+  color: #91a0b7;
+  font-size: 0.74rem;
+}
+
+.analyticsStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.analyticsStats > div {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #293549;
+  border-radius: 9px;
+  background: #0c121c;
+}
+
+.analyticsStats span {
+  color: #91a0b7;
+  font-size: 0.72rem;
+}
+
+.analyticsStats strong {
+  color: #f0f3f8;
+  font-size: 1.15rem;
+}
+
+.analyticsNote {
+  margin: 11px 0 0;
+  color: #8492a8;
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
+.authPanel + .error {
+  margin-top: 10px;
+}
+
+.error {
+  margin-top: 10px;
+  color: #f0b5b5;
+}
+
+.reactions {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0 12px;
+}
+
+.reactionButton {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid #344158;
+  border-radius: 9px;
+  background: #161f2e;
+  color: #cbd5e4;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.reactionButton > span {
+  color: #98a9ff;
+}
+
+.reactionButton strong {
+  color: #f1f4fa;
+}
+
+.reactionButton.selected {
+  border-color: #758bff;
+  background: #222f4e;
+  color: #fff;
+}
+
+.comments {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid #293549;
+}
+
+.comments h3 {
+  margin-bottom: 15px;
+  font-size: 1rem;
+}
+
+.commentForm {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.commentForm textarea,
+.editForm textarea {
+  min-height: 76px;
+  padding: 11px 12px;
+  resize: vertical;
+  font-size: 0.84rem;
+}
+
+.formFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #8492a8;
+  font-size: 0.72rem;
+}
+
+.commentList {
+  display: grid;
+}
+
+.comment {
+  padding: 16px 0;
+  border-top: 1px solid #222d3e;
+}
+
+.commentHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.commentHeading strong {
+  color: #e8edf6;
+  font-size: 0.83rem;
+}
+
+.commentHeading time {
+  color: #8492a8;
+  font-size: 0.7rem;
+}
+
+.commentContent {
+  margin: 9px 0 0;
+  color: #c1ccdc;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.commentActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.commentActions button {
+  padding: 5px 8px;
+  color: #9eafff;
+  font-size: 0.74rem;
+}
+
+.commentActions button:hover:not(:disabled) {
+  background: #1b2940;
+  color: #fff;
+}
+
+.commentActions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.editForm {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.notice {
+  padding: 12px 0;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 650px) {
+  .social {
+    margin-right: 0;
+    margin-left: 0;
+    padding: 16px;
+  }
+
+  .authPanel {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .authTabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .authTabs button {
+    text-align: center;
+  }
+
+  .authForm {
+    grid-template-columns: 1fr;
+  }
+}

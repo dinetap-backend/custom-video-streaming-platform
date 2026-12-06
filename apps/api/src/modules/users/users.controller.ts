@@ -2,19 +2,50 @@ import {
   Controller,
   Get,
   Param,
+  Query,
   UseGuards
 } from "@nestjs/common";
+import { Type } from "class-transformer";
+import { IsInt, IsOptional, Max, Min } from "class-validator";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
+import { VideosService } from "../videos/videos.service";
 import { UsersService } from "./users.service";
 
+class UserVideosQueryDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page = 1;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit = 20;
+}
+
 @Controller("users")
-@UseGuards(JwtAuthGuard)
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly videosService: VideosService
+  ) {}
 
   @Get()
+  @UseGuards(JwtAuthGuard)
   findAll() {
     return this.usersService.findAll();
+  }
+
+  @Get(":id/videos")
+  async findVideos(
+    @Param("id") id: string,
+    @Query() query: UserVideosQueryDto
+  ) {
+    await this.usersService.findOne(id);
+    return this.videosService.findByUser(id, query.page, query.limit);
   }
 
   @Get(":id")

@@ -22,7 +22,6 @@ export class UsersService {
       where: { id },
       select: {
         id: true,
-        email: true,
         displayName: true,
         createdAt: true
       }

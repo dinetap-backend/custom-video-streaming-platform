@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import "video.js/dist/video-js.css";
+import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Video Streaming Platform",

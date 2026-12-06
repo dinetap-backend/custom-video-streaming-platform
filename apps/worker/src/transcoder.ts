@@ -17,6 +17,14 @@ const VARIANTS = [
   { name: "1080p", height: 1080, bitrate: "5000k", maxRate: "5350k", buffer: "7500k" }
 ] as const;
 
+const THUMBNAIL_SIZES = [
+  { name: "small", width: 320, height: 180 },
+  { name: "medium", width: 640, height: 360 },
+  { name: "large", width: 1280, height: 720 }
+] as const;
+
+const THUMBNAIL_FRAME_POINTS = [0.1, 0.5, 0.9] as const;
+
 const CONTENT_TYPES: Record<string, string> = {
   ".m3u8": "application/vnd.apple.mpegurl",
   ".ts": "video/mp2t",
@@ -43,6 +51,36 @@ function findVideoEncoder() {
   }
 
   throw new Error("FFmpeg must include either libx264 or libopenh264");
+}
+
+function getVideoDuration(inputPath: string) {
+  const result = spawnSync(
+    "ffprobe",
+    [
+      "-v",
+      "error",
+      "-show_entries",
+      "format=duration",
+      "-of",
+      "default=noprint_wrappers=1:nokey=1",
+      inputPath
+    ],
+    { encoding: "utf8" }
+  );
+  if (result.error) {
+    throw new Error("Unable to inspect video duration with ffprobe", {
+      cause: result.error
+    });
+  }
+  if (result.status !== 0) {
+    throw new Error(`Video duration inspection failed: ${result.stderr}`);
+  }
+
+  const duration = Number(result.stdout.trim());
+  if (!Number.isFinite(duration) || duration <= 0) {
+    throw new Error("The uploaded video has no valid duration");
+  }
+  return duration;
 }
 
 function runFfmpeg(args: string[], task: string): Promise<void> {
@@ -72,6 +110,49 @@ function runFfmpeg(args: string[], task: string): Promise<void> {
       }
     });
   });
+}
+
+async function generateThumbnailFrames(
+  inputPath: string,
+  outputDirectory: string
+) {
+  const duration = getVideoDuration(inputPath);
+  const lastSafeTimestamp = Math.max(0, duration - Math.min(0.05, duration / 2));
+
+  for (const [index, framePoint] of THUMBNAIL_FRAME_POINTS.entries()) {
+    const frameDirectory = join(
+      outputDirectory,
+      `frame-${String(index + 1).padStart(2, "0")}`
+    );
+    await mkdir(frameDirectory, { recursive: true });
+
+    const timestamp = Math.min(duration * framePoint, lastSafeTimestamp);
+    for (const size of THUMBNAIL_SIZES) {
+      const thumbnailPath = join(frameDirectory, `${size.name}.jpg`);
+      const filter = [
+        `scale=${size.width}:${size.height}:force_original_aspect_ratio=decrease`,
+        `pad=${size.width}:${size.height}:(ow-iw)/2:(oh-ih)/2`,
+        "setsar=1"
+      ].join(",");
+      await runFfmpeg(
+        [
+          "-y",
+          "-ss",
+          timestamp.toFixed(3),
+          "-i",
+          inputPath,
+          "-frames:v",
+          "1",
+          "-vf",
+          filter,
+          "-q:v",
+          "3",
+          thumbnailPath
+        ],
+        `thumbnail frame ${index + 1} (${size.name})`
+      );
+    }
+  }
 }
 
 async function downloadSource(
@@ -108,7 +189,7 @@ async function listFiles(directory: string): Promise<string[]> {
 
 async function uploadOutput(
   s3: S3Client,
-  bucket: string,
+  outputBucket: string,
   outputDirectory: string,
   filePath: string,
   objectPrefix: string
@@ -125,11 +206,12 @@ async function uploadOutput(
     .join("/");
   await s3.send(
     new PutObjectCommand({
-      Bucket: bucket,
+      Bucket: outputBucket,
       Key: `${objectPrefix}/${relativePath}`,
       Body: createReadStream(filePath),
       ContentLength: fileStats.size,
-      ContentType: contentType
+      ContentType: contentType,
+      CacheControl: "public, max-age=31536000, immutable"
     })
   );
 }
@@ -138,7 +220,8 @@ export async function transcodeVideo(
   videoId: string,
   prisma: PrismaClient,
   s3: S3Client,
-  bucket: string
+  sourceBucket: string,
+  outputBucket = sourceBucket
 ): Promise<void> {
   const video = await prisma.video.findUnique({
     where: { id: videoId },
@@ -169,26 +252,12 @@ export async function transcodeVideo(
   const inputPath = join(workDirectory, `source${sourceExtension}`);
   const outputDirectory = join(workDirectory, "output");
   const hlsDirectory = join(outputDirectory, "hls");
-  const thumbnailPath = join(outputDirectory, "thumbnail.jpg");
+  const thumbnailDirectory = join(outputDirectory, "thumbnails", "auto");
 
   try {
     await mkdir(outputDirectory, { recursive: true });
-    await downloadSource(s3, bucket, video.sourceObjectKey, inputPath);
-    await runFfmpeg(
-      [
-        "-y",
-        "-i",
-        inputPath,
-        "-frames:v",
-        "1",
-        "-vf",
-        "scale=1280:-2",
-        "-q:v",
-        "3",
-        thumbnailPath
-      ],
-      "thumbnail generation"
-    );
+    await downloadSource(s3, sourceBucket, video.sourceObjectKey, inputPath);
+    await generateThumbnailFrames(inputPath, thumbnailDirectory);
 
     for (const variant of VARIANTS) {
       const variantDirectory = join(hlsDirectory, variant.name);
@@ -257,15 +326,17 @@ export async function transcodeVideo(
 
     const outputPrefix = `processed/${video.id}`;
     for (const filePath of await listFiles(outputDirectory)) {
-      await uploadOutput(s3, bucket, outputDirectory, filePath, outputPrefix);
+      await uploadOutput(s3, outputBucket, outputDirectory, filePath, outputPrefix);
     }
 
     await prisma.video.update({
       where: { id: video.id },
       data: {
         status: "READY",
+        processingError: null,
         playbackObjectKey: `${outputPrefix}/hls/master.m3u8`,
-        thumbnailObjectKey: `${outputPrefix}/thumbnail.jpg`
+        thumbnailObjectKey: `${outputPrefix}/thumbnails/auto/frame-01/large.jpg`,
+        thumbnailFramesGenerated: true
       }
     });
   } finally {

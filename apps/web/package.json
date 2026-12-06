@@ -10,9 +10,11 @@
   },
   "dependencies": {
     "@video-platform/shared-types": "workspace:*",
+    "hls.js": "^1.7.4",
     "next": "^14.2.0",
     "react": "^18.3.0",
-    "react-dom": "^18.3.0"
+    "react-dom": "^18.3.0",
+    "video.js": "^8.24.2"
   },
   "devDependencies": {
     "@types/node": "^20.12.0",

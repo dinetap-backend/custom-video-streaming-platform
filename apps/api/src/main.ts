@@ -1,9 +1,32 @@
 import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
+import type { NextFunction, Request, Response } from "express";
+import pino from "pino";
+import { PinoLoggerService } from "./common/pino-logger.service";
 import { AppModule } from "./modules/app.module";
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const logger = pino({
+    level: process.env.LOG_LEVEL ?? "info",
+    base: { service: "video-platform-api" }
+  });
+  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  app.useLogger(new PinoLoggerService(logger));
+  app.use((request: Request, response: Response, next: NextFunction) => {
+    const startedAt = process.hrtime.bigint();
+    response.on("finish", () => {
+      logger.info(
+        {
+          method: request.method,
+          path: request.path,
+          statusCode: response.statusCode,
+          durationMs: Number(process.hrtime.bigint() - startedAt) / 1_000_000
+        },
+        "HTTP request completed"
+      );
+    });
+    next();
+  });
   app.enableCors();
   app.useGlobalPipes(
     new ValidationPipe({

@@ -14,31 +14,72 @@ enum VideoStatus {
   FAILED
 }
 
+enum VideoReactionType {
+  LIKE
+  DISLIKE
+}
+
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
+  id            String          @id @default(cuid())
+  email         String          @unique
   passwordHash  String
   displayName   String
-  createdAt     DateTime       @default(now())
+  createdAt     DateTime        @default(now())
   videos        Video[]
   refreshTokens RefreshToken[]
+  comments      Comment[]
+  reactions     VideoReaction[]
 }
 
 model Video {
-  id                String      @id @default(cuid())
-  title             String
-  description       String?
-  playbackUrl       String?
-  playbackObjectKey String?
-  thumbnailObjectKey String?
-  sourceObjectKey   String?     @unique
-  sourceContentType String?
-  fileSize          BigInt?
-  status            VideoStatus @default(PROCESSING)
-  createdAt         DateTime    @default(now())
-  userId            String
-  user              User        @relation(fields: [userId], references: [id])
+  id                       String          @id @default(cuid())
+  title                    String
+  description              String?
+  playbackUrl              String?
+  playbackObjectKey        String?
+  thumbnailObjectKey       String?
+  thumbnailFramesGenerated Boolean         @default(false)
+  sourceObjectKey          String?         @unique
+  sourceContentType        String?
+  fileSize                 BigInt?
+  viewsCount               Int             @default(0)
+  watchTimeSeconds         Int             @default(0)
+  processingError          String?
+  status                   VideoStatus     @default(PROCESSING)
+  createdAt                DateTime        @default(now())
+  userId                   String
+  user                     User            @relation(fields: [userId], references: [id])
+  comments                 Comment[]
+  reactions                VideoReaction[]
 
+  @@index([userId])
+  @@index([status, createdAt])
+}
+
+model VideoReaction {
+  userId    String
+  videoId   String
+  type      VideoReactionType
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  video     Video             @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@id([userId, videoId])
+  @@index([videoId, type])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  videoId   String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@index([videoId, createdAt])
   @@index([userId])
 }
 

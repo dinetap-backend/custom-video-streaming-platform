@@ -13,7 +13,8 @@
     "@video-platform/database": "workspace:*",
     "@video-platform/shared-types": "workspace:*",
     "bullmq": "^5.40.0",
-    "dotenv": "^16.4.5"
+    "dotenv": "^16.4.5",
+    "pino": "^9.6.0"
   },
   "devDependencies": {
     "@types/node": "^20.12.0",

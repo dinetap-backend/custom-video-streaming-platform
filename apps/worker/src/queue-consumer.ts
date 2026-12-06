@@ -6,10 +6,20 @@ import {
 } from "@video-platform/shared-types";
 import { Worker } from "bullmq";
 import dotenv from "dotenv";
+import pino from "pino";
 import { resolve } from "node:path";
 import { transcodeVideo } from "./transcoder";
 
 dotenv.config({ path: resolve(process.cwd(), "../../.env") });
+
+const logger = pino({
+  level: process.env.LOG_LEVEL ?? "info",
+  base: { service: "video-transcoding-worker" }
+});
+
+function asError(error: unknown) {
+  return error instanceof Error ? error : new Error(String(error));
+}
 
 function redisConnection(redisUrl: string) {
   const url = new URL(redisUrl);
@@ -59,6 +69,12 @@ async function startQueueConsumer() {
   if (!redisUrl || !bucket || !process.env.DATABASE_URL) {
     throw new Error("REDIS_URL, S3_BUCKET, and DATABASE_URL are required");
   }
+  const outputBucket = process.env.S3_OUTPUT_BUCKET?.trim() || bucket;
+  if (process.env.CDN_BASE_URL?.trim() && outputBucket === bucket) {
+    throw new Error(
+      "CDN_BASE_URL requires S3_OUTPUT_BUCKET to be separate from the private S3_BUCKET"
+    );
+  }
 
   const concurrency = Number(process.env.TRANSCODE_CONCURRENCY ?? "1");
   if (!Number.isInteger(concurrency) || concurrency < 1) {
@@ -73,19 +89,23 @@ async function startQueueConsumer() {
     VIDEO_TRANSCODE_QUEUE_NAME,
     async (job) => {
       try {
-        await transcodeVideo(job.data.videoId, prisma, s3, bucket);
+        await transcodeVideo(job.data.videoId, prisma, s3, bucket, outputBucket);
         return { videoId: job.data.videoId, status: "READY" };
       } catch (error) {
         if (job.attemptsMade + 1 >= (job.opts.attempts ?? 1)) {
           try {
             await prisma.video.updateMany({
               where: { id: job.data.videoId, status: "PROCESSING" },
-              data: { status: "FAILED" }
+              data: {
+                status: "FAILED",
+                processingError:
+                  "Transcoding failed after several attempts. Check that the source is a supported, valid video and upload it again."
+              }
             });
           } catch (updateError) {
-            console.error(
-              `Could not mark video ${job.data.videoId} as failed`,
-              updateError
+            logger.error(
+              { err: asError(updateError), videoId: job.data.videoId },
+              "Could not mark video as failed"
             );
           }
         }
@@ -98,22 +118,45 @@ async function startQueueConsumer() {
     }
   );
 
+  worker.on("active", (job) => {
+    logger.info(
+      { videoId: job.data.videoId, attemptsMade: job.attemptsMade },
+      "Video transcoding started"
+    );
+  });
   worker.on("completed", (job) => {
-    console.info(`Transcoding completed for video ${job.data.videoId}`);
+    logger.info(
+      { videoId: job.data.videoId },
+      "Video transcoding completed"
+    );
   });
   worker.on("failed", (job, error) => {
     if (!job) {
-      console.error("Transcoding job failed before it could be identified", error);
+      logger.error(
+        { err: asError(error) },
+        "Transcoding job failed before it could be identified"
+      );
       return;
     }
 
-    console.error(`Transcoding attempt failed for video ${job.data.videoId}`, error);
+    logger.error(
+      {
+        err: asError(error),
+        videoId: job.data.videoId,
+        attemptsMade: job.attemptsMade,
+        attempts: job.opts.attempts
+      },
+      "Video transcoding attempt failed"
+    );
   });
   worker.on("error", (error) => {
-    console.error("Video transcoding worker error", error);
+    logger.error({ err: error }, "Video transcoding worker error");
   });
   worker.on("ready", () => {
-    console.info(`Listening on queue ${VIDEO_TRANSCODE_QUEUE_NAME}`);
+    logger.info(
+      { queue: VIDEO_TRANSCODE_QUEUE_NAME },
+      "Transcoding worker is listening"
+    );
   });
 
   let shutdownPromise: Promise<void> | undefined;
@@ -136,19 +179,19 @@ async function startQueueConsumer() {
 
   process.once("SIGINT", () => {
     void shutdown().catch((error: unknown) => {
-      console.error("Worker shutdown failed", error);
+      logger.error({ err: asError(error) }, "Worker shutdown failed");
       process.exitCode = 1;
     });
   });
   process.once("SIGTERM", () => {
     void shutdown().catch((error: unknown) => {
-      console.error("Worker shutdown failed", error);
+      logger.error({ err: asError(error) }, "Worker shutdown failed");
       process.exitCode = 1;
     });
   });
 }
 
 void startQueueConsumer().catch((error: unknown) => {
-  console.error("Could not start transcoding worker", error);
+  logger.fatal({ err: asError(error) }, "Could not start transcoding worker");
   process.exitCode = 1;
 });

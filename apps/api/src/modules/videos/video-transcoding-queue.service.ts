@@ -53,6 +53,10 @@ export class VideoTranscodingQueue implements OnModuleDestroy {
     );
   }
 
+  getRedisClient() {
+    return this.queue.client;
+  }
+
   onModuleDestroy() {
     return this.queue.close();
   }
