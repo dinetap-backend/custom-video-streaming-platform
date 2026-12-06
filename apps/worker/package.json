@@ -1,0 +1,16 @@
+{
+  "name": "@video-platform/worker",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/queue-consumer.ts",
+    "build": "tsc",
+    "start": "node dist/queue-consumer.js",
+    "lint": "eslint \"src/**/*.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0"
+  }
+}
