@@ -8,6 +8,13 @@
     "lint": "eslint \"src/**/*.ts\"",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.750.0",
+    "@video-platform/database": "workspace:*",
+    "@video-platform/shared-types": "workspace:*",
+    "bullmq": "^5.40.0",
+    "dotenv": "^16.4.5"
+  },
   "devDependencies": {
     "@types/node": "^20.12.0",
     "tsx": "^4.7.0",

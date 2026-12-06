@@ -29,6 +29,8 @@ model Video {
   title             String
   description       String?
   playbackUrl       String?
+  playbackObjectKey String?
+  thumbnailObjectKey String?
   sourceObjectKey   String?     @unique
   sourceContentType String?
   fileSize          BigInt?

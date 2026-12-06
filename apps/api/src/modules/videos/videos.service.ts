@@ -6,12 +6,15 @@ import {
 import { Prisma } from "@video-platform/database";
 import { PrismaService } from "../../common/prisma.service";
 import { ObjectStorageService } from "../storage/object-storage.service";
+import { VideoTranscodingQueue } from "./video-transcoding-queue.service";
 
 const VIDEO_PUBLIC_SELECT = {
   id: true,
   title: true,
   description: true,
   playbackUrl: true,
+  playbackObjectKey: true,
+  thumbnailObjectKey: true,
   sourceContentType: true,
   status: true,
   createdAt: true,
@@ -22,7 +25,8 @@ const VIDEO_PUBLIC_SELECT = {
 export class VideosService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly objectStorage: ObjectStorageService
+    private readonly objectStorage: ObjectStorageService,
+    private readonly transcodingQueue: VideoTranscodingQueue
   ) {}
 
   findAll() {
@@ -68,7 +72,7 @@ export class VideosService {
       data.objectKey
     );
 
-    return this.prisma.video.upsert({
+    const video = await this.prisma.video.upsert({
       where: { sourceObjectKey: data.objectKey },
       create: {
         title: data.title.trim(),
@@ -82,5 +86,11 @@ export class VideosService {
       update: {},
       select: VIDEO_PUBLIC_SELECT
     });
+
+    if (video.status === "PROCESSING") {
+      await this.transcodingQueue.enqueue(video.id);
+    }
+
+    return video;
   }
 }

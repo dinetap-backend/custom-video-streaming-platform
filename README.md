@@ -7,7 +7,8 @@ NestJS API, a transcoding worker, and shared packages.
 
 - Node.js 20+
 - pnpm 9+
-- Docker (for local PostgreSQL and Redis)
+- Docker (for local PostgreSQL, Redis, and MinIO)
+- FFmpeg with `libx264` or `libopenh264` (for running the worker on the host)
 
 ## Getting started
 
@@ -43,6 +44,13 @@ saves its metadata with `status: "PROCESSING"`. URLs expire after five minutes.
 The web upload component takes the authenticated access token as a prop. For
 S3 or Cloudflare R2, set the corresponding endpoint, bucket, region, and
 credentials in `.env`.
+
+The API queues each completed upload in Redis using BullMQ. The worker runs
+FFmpeg to create a thumbnail and 720p/1080p HLS renditions, uploads the HLS
+playlists and segments to `processed/<video-id>/`, then changes the video
+status to `READY`. Failed jobs are retried three times and then marked `FAILED`.
+Run the worker with `pnpm dev` (FFmpeg must be installed locally), or use the
+containerized worker with `docker compose --profile worker up -d worker`.
 
 ## Workspaces
 

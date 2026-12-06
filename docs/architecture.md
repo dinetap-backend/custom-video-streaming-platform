@@ -11,9 +11,10 @@ The platform is organized as a pnpm/Turborepo monorepo:
 - **Database (`packages/database`)**: Prisma schema and migrations.
 - **UI (`packages/ui`)**: reusable React components.
 
-PostgreSQL stores platform data and Redis is intended for job queues and
-ephemeral state. Video files use an S3-compatible object store; the transcoding
-pipeline is left for environment-specific implementation.
+PostgreSQL stores platform data, Redis/BullMQ handles transcoding jobs, and
+video files use an S3-compatible object store. The worker uses FFmpeg to
+generate a thumbnail and 720p/1080p HLS outputs, then transitions each video
+from `PROCESSING` to `READY` (or `FAILED` after retries are exhausted).
 
 Uploads use an S3-compatible private bucket. The API issues a short-lived,
 user-scoped presigned PUT URL; after the browser uploads the file directly, the
