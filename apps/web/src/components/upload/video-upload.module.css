@@ -8,6 +8,38 @@
   color: #172033;
 }
 
+.darkCard {
+  border-color: #293549;
+  background: #0d141f;
+  box-shadow: none;
+  color: #e8edf6;
+}
+
+.darkCard .header h2 {
+  color: #f4f7fc;
+}
+
+.darkCard .dropzone {
+  border-color: #394961;
+  background: #111a28;
+  color: #a9b5c8;
+}
+
+.darkCard .dropzone strong {
+  color: #e8edf6;
+}
+
+.darkCard .fields label {
+  color: #c3ccda;
+}
+
+.darkCard .fields input,
+.darkCard .fields textarea {
+  border-color: #394961;
+  background: #111a28;
+  color: #f4f7fc;
+}
+
 .header {
   display: flex;
   align-items: flex-start;

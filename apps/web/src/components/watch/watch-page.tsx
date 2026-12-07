@@ -170,13 +170,6 @@ export default function WatchPage({ videoId }: { videoId: string }) {
 
   return (
     <main className={styles.page}>
-      <header className={styles.topbar}>
-        <Link className={styles.backLink} href="/">
-          <span aria-hidden="true">←</span> All videos
-        </Link>
-        <span className={styles.brand}>VIDEO PLATFORM</span>
-      </header>
-
       {isLoading && (
         <p className={styles.notice} role="status">
           Loading video...

@@ -1,11 +1,14 @@
 # Video upload
 
-`video-upload.tsx` provides a drag-and-drop video upload form with upload
-progress. Render it from an authenticated page and pass the current access
-token:
+`creator-upload-panel.tsx` renders the creator upload form on the `/upload`
+page. Users can sign in or create an account there; once authenticated, the
+panel shows the drag-and-drop upload form with upload progress.
+
+The reusable `video-upload.tsx` component takes the current session and a
+callback so it can keep refreshed tokens synchronized:
 
 ```tsx
-<VideoUpload accessToken={session.accessToken} />
+<VideoUpload session={session} onSessionChange={setSession} />
 ```
 
 The component requests an upload URL, sends the file directly to object storage,

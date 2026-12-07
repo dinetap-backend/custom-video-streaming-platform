@@ -107,13 +107,6 @@ export default function UserProfilePage({ userId }: { userId: string }) {
 
   return (
     <main className={styles.page}>
-      <header className={styles.topbar}>
-        <Link className={styles.backLink} href="/">
-          <span aria-hidden="true">←</span> All videos
-        </Link>
-        <span className={styles.brand}>VIDEO PLATFORM</span>
-      </header>
-
       {isLoadingProfile && (
         <p className={styles.notice} role="status">
           Loading profile...
@@ -143,8 +136,8 @@ export default function UserProfilePage({ userId }: { userId: string }) {
           <section className={styles.videosSection} aria-labelledby="videos-title">
             <div className={styles.sectionHeader}>
               <div>
-                <p className={styles.eyebrow}>PUBLISHED VIDEOS</p>
-                <h2 id="videos-title">Videos</h2>
+                <p className={styles.eyebrow}>UPLOADED VIDEOS</p>
+                <h2 id="videos-title">Uploads</h2>
               </div>
               {!isLoadingVideos && !videosError && (
                 <span className={styles.videoCount}>
@@ -166,7 +159,7 @@ export default function UserProfilePage({ userId }: { userId: string }) {
             )}
             {!isLoadingVideos && !videosError && videos.length === 0 && (
               <p className={styles.empty}>
-                This creator has not published any videos yet.
+                This creator has not uploaded any videos yet.
               </p>
             )}
 

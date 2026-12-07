@@ -3,6 +3,9 @@
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { Video } from "@video-platform/shared-types";
+import type { AuthSession } from "../../lib/auth-session";
+import { fetchWithAuth } from "../../lib/auth-session";
+import { API_BASE_URL, readApiResponse } from "../../lib/video-api";
 import styles from "./video-upload.module.css";
 
 const MAX_FILE_SIZE = 5_000_000_000;
@@ -11,8 +14,6 @@ const CONTENT_TYPE_BY_EXTENSION: Record<string, string> = {
   webm: "video/webm",
   mov: "video/quicktime"
 };
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
 interface UploadUrlResponse {
   uploadUrl: string;
@@ -24,47 +25,34 @@ interface UploadUrlResponse {
 }
 
 interface VideoUploadProps {
-  accessToken: string;
+  session: AuthSession;
+  onSessionChange: (session: AuthSession | null) => void;
   apiBaseUrl?: string;
+  darkTheme?: boolean;
   onUploaded?: (video: Video) => void;
 }
 
 type UploadStage = "idle" | "requesting" | "uploading" | "saving" | "done";
 
 async function postJson<T>(
-  url: string,
-  accessToken: string,
-  body: object
+  path: string,
+  body: object,
+  session: AuthSession,
+  onSessionChange: (session: AuthSession | null) => void,
+  apiBaseUrl: string
 ): Promise<T> {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json"
+  const response = await fetchWithAuth(
+    path,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
     },
-    body: JSON.stringify(body)
-  });
-  const result: unknown = await response.json().catch(() => undefined);
-
-  if (!response.ok) {
-    let message = `Request failed with status ${response.status}`;
-    if (result && typeof result === "object" && "message" in result) {
-      if (typeof result.message === "string") {
-        message = result.message;
-      } else if (
-        Array.isArray(result.message) &&
-        result.message.every((item) => typeof item === "string")
-      ) {
-        message = result.message.join(", ");
-      }
-    }
-    throw new Error(message);
-  }
-  if (result === undefined) {
-    throw new Error("The API returned an invalid response");
-  }
-
-  return result as T;
+    session,
+    onSessionChange,
+    apiBaseUrl
+  );
+  return readApiResponse<T>(response);
 }
 
 function uploadFile(
@@ -114,8 +102,10 @@ function formatFileSize(size: number): string {
 }
 
 export default function VideoUpload({
-  accessToken,
+  session,
+  onSessionChange,
   apiBaseUrl = API_BASE_URL,
+  darkTheme = false,
   onUploaded
 }: VideoUploadProps) {
   const fileInput = useRef<HTMLInputElement>(null);
@@ -157,7 +147,7 @@ export default function VideoUpload({
 
   async function submitUpload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!file || !accessToken || isBusy) {
+    if (!file || isBusy) {
       return;
     }
     const contentType = getContentType(file);
@@ -166,16 +156,24 @@ export default function VideoUpload({
       return;
     }
 
-    const apiUrl = apiBaseUrl.replace(/\/+$/, "");
+    let activeSession = session;
+    const updateSession = (nextSession: AuthSession | null) => {
+      onSessionChange(nextSession);
+      if (nextSession) {
+        activeSession = nextSession;
+      }
+    };
     setError(null);
     setProgress(0);
     setStage("requesting");
 
     try {
       const upload = await postJson<UploadUrlResponse>(
-        `${apiUrl}/videos/upload-url`,
-        accessToken,
-        { contentType, contentLength: file.size }
+        "/videos/upload-url",
+        { contentType, contentLength: file.size },
+        activeSession,
+        updateSession,
+        apiBaseUrl
       );
 
       setStage("uploading");
@@ -183,13 +181,15 @@ export default function VideoUpload({
 
       setStage("saving");
       const video = await postJson<Video>(
-        `${apiUrl}/videos/complete-upload`,
-        accessToken,
+        "/videos/complete-upload",
         {
           objectKey: upload.objectKey,
           title: title.trim(),
           description: description.trim() || undefined
-        }
+        },
+        activeSession,
+        updateSession,
+        apiBaseUrl
       );
       setUploadedVideo(video);
       setStage("done");
@@ -205,7 +205,10 @@ export default function VideoUpload({
   }
 
   return (
-    <section className={styles.card} aria-labelledby="video-upload-title">
+    <section
+      className={`${styles.card} ${darkTheme ? styles.darkCard : ""}`}
+      aria-labelledby="video-upload-title"
+    >
       <header className={styles.header}>
         <div>
           <p className={styles.eyebrow}>CREATOR STUDIO</p>
@@ -314,7 +317,7 @@ export default function VideoUpload({
           </p>
         )}
 
-        {!accessToken && (
+        {!session.accessToken && (
           <p className={styles.authNotice}>
             Sign in to your account before uploading a video.
           </p>
@@ -323,7 +326,7 @@ export default function VideoUpload({
         <button
           className={styles.submit}
           type="submit"
-          disabled={!accessToken || !file || !title.trim() || isBusy}
+          disabled={!session.accessToken || !file || !title.trim() || isBusy}
         >
           {isBusy ? "Please wait..." : "Upload video"}
         </button>

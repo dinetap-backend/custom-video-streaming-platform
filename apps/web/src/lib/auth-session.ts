@@ -20,8 +20,14 @@ export interface AuthResponse extends AuthSession {
 }
 
 const SESSION_STORAGE_KEY = "video-platform-session";
+export const AUTH_SESSION_CHANGE_EVENT = "video-platform-session-change";
 let activeRefreshToken: string | null = null;
+let activeRefreshApiBaseUrl: string | null = null;
 let activeRefreshPromise: Promise<AuthSession | null> | null = null;
+
+function notifySessionChange() {
+  window.dispatchEvent(new Event(AUTH_SESSION_CHANGE_EVENT));
+}
 
 function isAuthSession(value: unknown): value is AuthSession {
   if (!value || typeof value !== "object") {
@@ -62,19 +68,25 @@ export function loadStoredSession(): AuthSession | null {
 
 export function saveStoredSession(session: AuthSession) {
   sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+  notifySessionChange();
 }
 
 export function clearStoredSession() {
   sessionStorage.removeItem(SESSION_STORAGE_KEY);
+  notifySessionChange();
 }
 
-function refreshSession(refreshToken: string) {
-  if (activeRefreshPromise && activeRefreshToken === refreshToken) {
+function refreshSession(refreshToken: string, apiBaseUrl: string) {
+  if (
+    activeRefreshPromise &&
+    activeRefreshToken === refreshToken &&
+    activeRefreshApiBaseUrl === apiBaseUrl
+  ) {
     return activeRefreshPromise;
   }
 
   const request = (async (): Promise<AuthSession | null> => {
-    const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+    const response = await fetch(`${apiBaseUrl}/auth/refresh`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refreshToken })
@@ -95,9 +107,11 @@ function refreshSession(refreshToken: string) {
     if (activeRefreshPromise === trackedRequest) {
       activeRefreshPromise = null;
       activeRefreshToken = null;
+      activeRefreshApiBaseUrl = null;
     }
   });
   activeRefreshToken = refreshToken;
+  activeRefreshApiBaseUrl = apiBaseUrl;
   activeRefreshPromise = trackedRequest;
   return trackedRequest;
 }
@@ -106,12 +120,14 @@ export async function fetchWithAuth(
   path: string,
   init: RequestInit,
   session: AuthSession,
-  onSessionChange: (session: AuthSession | null) => void
+  onSessionChange: (session: AuthSession | null) => void,
+  apiBaseUrl = API_BASE_URL
 ) {
+  const normalizedApiBaseUrl = apiBaseUrl.replace(/\/+$/, "");
   const send = (accessToken: string) => {
     const headers = new Headers(init.headers);
     headers.set("Authorization", `Bearer ${accessToken}`);
-    return fetch(`${API_BASE_URL}${path}`, { ...init, headers });
+    return fetch(`${normalizedApiBaseUrl}${path}`, { ...init, headers });
   };
 
   const response = await send(session.accessToken);
@@ -119,7 +135,10 @@ export async function fetchWithAuth(
     return response;
   }
 
-  const nextSession = await refreshSession(session.refreshToken);
+  const nextSession = await refreshSession(
+    session.refreshToken,
+    normalizedApiBaseUrl
+  );
   if (!nextSession) {
     clearStoredSession();
     onSessionChange(null);

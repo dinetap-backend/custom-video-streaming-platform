@@ -128,7 +128,11 @@ export default function VideoLibrary() {
         </div>
       </form>
 
-      <section className={styles.library} aria-labelledby="library-title">
+      <section
+        id="videos"
+        className={styles.library}
+        aria-labelledby="library-title"
+      >
         <div className={styles.sectionHeader}>
           <div>
             <p className={styles.eyebrow}>THE LIBRARY</p>

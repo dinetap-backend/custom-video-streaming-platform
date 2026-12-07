@@ -1,0 +1,178 @@
+.panel {
+  width: min(1120px, calc(100% - 40px));
+  margin: 32px auto 42px;
+  padding: 28px;
+  border: 1px solid #293549;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 90% 0%, rgb(78 103 181 / 16%), transparent 48%),
+    #111824;
+}
+
+.intro {
+  max-width: 650px;
+  margin-bottom: 22px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #97a6be;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+}
+
+.intro h2 {
+  margin: 0;
+  color: #f4f7fc;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  letter-spacing: -0.04em;
+}
+
+.intro > p:last-child {
+  margin: 9px 0 0;
+  color: #a9b5c8;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.accountBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  color: #a9b5c8;
+  font-size: 0.85rem;
+}
+
+.accountBar strong {
+  color: #f4f7fc;
+}
+
+.accountBar button,
+.authSubmit {
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 1px solid #526bd0;
+  border-radius: 8px;
+  background: #263862;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.accountBar button:hover,
+.authSubmit:hover:not(:disabled) {
+  background: #334b84;
+}
+
+.authPanel {
+  max-width: 680px;
+  padding: 18px;
+  border: 1px solid #293549;
+  border-radius: 12px;
+  background: #0d141f;
+}
+
+.authTabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.authTabs button {
+  padding: 8px 12px;
+  border: 1px solid #344258;
+  border-radius: 8px;
+  background: #151f2d;
+  color: #c3ccda;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.authTabs button[aria-pressed="true"] {
+  border-color: #7188ee;
+  background: #263862;
+  color: #fff;
+}
+
+.authForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.authForm label {
+  display: grid;
+  gap: 6px;
+  color: #c3ccda;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.authForm input {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 10px;
+  border: 1px solid #394961;
+  border-radius: 7px;
+  outline: none;
+  background: #111a28;
+  color: #f4f7fc;
+  font: inherit;
+}
+
+.authForm input:focus {
+  border-color: #849bff;
+  box-shadow: 0 0 0 3px rgb(132 155 255 / 16%);
+}
+
+.authSubmit {
+  align-self: end;
+}
+
+.authSubmit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.hint,
+.error {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.hint {
+  color: #97a6be;
+}
+
+.error {
+  margin-top: 12px;
+  color: #ffb6b6;
+}
+
+@media (max-width: 600px) {
+  .panel {
+    width: min(100% - 28px, 1120px);
+    margin: 24px auto 32px;
+    padding: 18px;
+  }
+
+  .authForm {
+    grid-template-columns: 1fr;
+  }
+
+  .authSubmit {
+    width: 100%;
+  }
+
+  .accountBar {
+    align-items: flex-start;
+  }
+}
