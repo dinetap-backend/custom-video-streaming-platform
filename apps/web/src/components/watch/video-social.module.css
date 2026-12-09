@@ -1,9 +1,9 @@
 .social {
   margin: 0 4px 28px;
   padding: 22px;
-  border: 1px solid #253044;
+  border: 1px solid rgb(255 184 92 / 10%);
   border-radius: 14px;
-  background: #111824;
+  background: #11100f;
 }
 
 .header {
@@ -16,7 +16,7 @@
 
 .eyebrow {
   margin: 0 0 6px;
-  color: #91a0b7;
+  color: #ff9a3d;
   font-size: 0.66rem;
   font-weight: 750;
   letter-spacing: 0.16em;
@@ -25,7 +25,7 @@
 .header h2,
 .comments h3 {
   margin: 0;
-  color: #f0f3f8;
+  color: #f7f4ef;
   font-size: 1.15rem;
   letter-spacing: -0.025em;
 }
@@ -35,9 +35,9 @@
   grid-template-columns: minmax(140px, 0.4fr) minmax(0, 1fr);
   gap: 20px;
   padding: 16px;
-  border: 1px solid #293549;
+  border: 1px solid rgb(255 184 92 / 12%);
   border-radius: 12px;
-  background: #0c121c;
+  background: #0d0c0b;
 }
 
 .authTabs {
@@ -64,9 +64,9 @@
 }
 
 .authTabs button[aria-pressed="true"] {
-  border-color: #394a6b;
-  background: #1b2940;
-  color: #eff3fb;
+  border-color: rgb(255 154 61 / 38%);
+  background: #29231d;
+  color: #fff8f0;
 }
 
 .authForm {
@@ -87,10 +87,10 @@
 .commentForm textarea,
 .editForm textarea {
   width: 100%;
-  border: 1px solid #344158;
+  border: 1px solid #3b342d;
   border-radius: 8px;
-  background: #111a28;
-  color: #f0f3f8;
+  background: #151411;
+  color: #f7f4ef;
   font: inherit;
 }
 
@@ -102,8 +102,8 @@
 .authForm input:focus,
 .commentForm textarea:focus,
 .editForm textarea:focus {
-  border-color: #849bff;
-  outline: 2px solid rgb(132 155 255 / 20%);
+  border-color: #ff7a1a;
+  outline: 2px solid rgb(255 122 26 / 16%);
 }
 
 .hint {
@@ -124,14 +124,14 @@
 }
 
 .primaryButton {
-  border: 1px solid #7188ee;
+  border: 1px solid #ff7a1a;
   border-radius: 8px;
-  background: #546bd0;
-  color: #fff;
+  background: #ff7a1a;
+  color: #17100a;
 }
 
 .primaryButton:hover:not(:disabled) {
-  background: #657be0;
+  background: #ff9a3d;
 }
 
 .secondaryButton {

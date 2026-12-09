@@ -41,7 +41,7 @@ export default function SiteNavigation() {
     <header className={styles.header}>
       <nav className={styles.navigation} aria-label="Main navigation">
         <Link className={styles.brand} href="/#videos">
-          VIDEO PLATFORM
+          FLARE
         </Link>
         <div className={styles.links}>
           <Link

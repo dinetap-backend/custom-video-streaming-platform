@@ -6,7 +6,7 @@
 }
 
 .eyebrow {
-  color: #91a0b7;
+  color: #ff9a3d;
   font-size: 0.66rem;
   font-weight: 750;
   letter-spacing: 0.16em;
@@ -17,11 +17,11 @@
   align-items: center;
   gap: 22px;
   padding: 30px;
-  border: 1px solid #253044;
+  border: 1px solid rgb(255 184 92 / 10%);
   border-radius: 18px;
   background:
-    radial-gradient(circle at 90% 15%, rgb(117 134 222 / 18%), transparent 35%),
-    #111824;
+    radial-gradient(circle at 90% 15%, rgb(255 122 26 / 13%), transparent 35%),
+    #11100f;
 }
 
 .avatar {
@@ -30,10 +30,10 @@
   height: 88px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid #536796;
+  border: 1px solid rgb(255 154 61 / 55%);
   border-radius: 50%;
-  background: linear-gradient(145deg, #324673, #1d293b);
-  color: #e6ecff;
+  background: linear-gradient(145deg, #5a351a, #211b16);
+  color: #fff2df;
   font-size: 2rem;
   font-weight: 750;
 }

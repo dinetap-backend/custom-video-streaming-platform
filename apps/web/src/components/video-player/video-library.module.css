@@ -18,7 +18,7 @@
 
 .eyebrow {
   margin: 0 0 8px;
-  color: #97a6be;
+  color: #ff9a3d;
   font-size: 0.68rem;
   font-weight: 750;
   letter-spacing: 0.16em;
@@ -27,7 +27,7 @@
 .header h1,
 .sectionHeader h2 {
   margin: 0;
-  color: #f4f7fc;
+  color: #f7f4ef;
   letter-spacing: -0.045em;
 }
 
@@ -37,15 +37,16 @@
 
 .intro {
   margin: 10px 0 0;
-  color: #a9b5c8;
+  color: #aaa39a;
   font-size: 0.98rem;
 }
 
 .libraryCount {
   padding: 9px 13px;
-  border: 1px solid #293549;
+  border: 1px solid rgb(255 184 92 / 14%);
   border-radius: 999px;
-  color: #b7c2d4;
+  color: #b9b2a8;
+  background: rgb(255 255 255 / 2%);
   font-size: 0.78rem;
   white-space: nowrap;
 }
@@ -58,7 +59,7 @@
 .searchLabel {
   display: block;
   margin-bottom: 8px;
-  color: #b7c2d4;
+  color: #b9b2a8;
   font-size: 0.78rem;
   font-weight: 650;
 }
@@ -73,31 +74,31 @@
   min-height: 44px;
   flex: 1;
   padding: 10px 13px;
-  border: 1px solid #344258;
+  border: 1px solid #332e28;
   border-radius: 9px;
-  background: #111824;
-  color: #f4f7fc;
+  background: #151411;
+  color: #f7f4ef;
   font: inherit;
   font-size: 0.88rem;
 }
 
 .searchInput::placeholder {
-  color: #78869c;
+  color: #777065;
 }
 
 .searchInput:focus {
-  border-color: #849bff;
-  outline: 2px solid rgb(132 155 255 / 20%);
+  border-color: #ff7a1a;
+  outline: 2px solid rgb(255 122 26 / 16%);
 }
 
 .searchButton,
 .clearSearchButton {
   min-height: 44px;
   padding: 9px 15px;
-  border: 1px solid #344258;
+  border: 1px solid #332e28;
   border-radius: 9px;
-  background: #18243a;
-  color: #e8edf6;
+  background: #1d1a17;
+  color: #f7f4ef;
   cursor: pointer;
   font: inherit;
   font-size: 0.82rem;
@@ -105,18 +106,18 @@
 }
 
 .searchButton {
-  border-color: #7188ee;
-  background: #546bd0;
-  color: #fff;
+  border-color: #ff7a1a;
+  background: #ff7a1a;
+  color: #17100a;
 }
 
 .searchButton:hover {
-  background: #657be0;
+  background: #ff9a3d;
 }
 
 .clearSearchButton:hover {
-  border-color: #617ef0;
-  background: #202e45;
+  border-color: #ff9a3d;
+  background: #29231d;
 }
 
 .library {
@@ -136,28 +137,28 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #a9b5c8;
+  color: #aaa39a;
   font-size: 0.8rem;
 }
 
 .pagination button {
   width: 34px;
   height: 34px;
-  border: 1px solid #344258;
+  border: 1px solid #332e28;
   border-radius: 9px;
-  background: #151f2d;
-  color: #f4f7fc;
+  background: #1d1a17;
+  color: #f7f4ef;
   cursor: pointer;
   font-size: 1rem;
 }
 
 .pagination button:hover:not(:disabled) {
-  border-color: #6386ff;
-  background: #202e45;
+  border-color: #ff7a1a;
+  background: #29231d;
 }
 
 .pagination button:disabled {
-  color: #657187;
+  color: #625d56;
   cursor: not-allowed;
 }
 
@@ -172,9 +173,9 @@
   min-width: 0;
   padding: 0;
   overflow: hidden;
-  border: 1px solid #273449;
+  border: 1px solid rgb(255 184 92 / 10%);
   border-radius: 14px;
-  background: #121b28;
+  background: #141310;
   color: inherit;
   cursor: pointer;
   font: inherit;
@@ -185,7 +186,8 @@
 
 .card:hover:not(:disabled) {
   transform: translateY(-3px);
-  border-color: #617ef0;
+  border-color: rgb(255 122 26 / 58%);
+  box-shadow: 0 16px 36px rgb(0 0 0 / 28%), 0 0 0 1px rgb(255 122 26 / 8%);
 }
 
 .cardArt {
@@ -195,8 +197,8 @@
   place-items: center;
   overflow: hidden;
   background:
-    radial-gradient(circle at 70% 20%, rgb(105 128 221 / 40%), transparent 33%),
-    linear-gradient(135deg, #1d2b42, #151b2a 56%, #30344f);
+    radial-gradient(circle at 72% 18%, rgb(255 122 26 / 42%), transparent 34%),
+    linear-gradient(135deg, #3a2316, #171411 56%, #35251a);
 }
 
 .thumbnail {
@@ -206,14 +208,14 @@
 
 .card:nth-child(3n + 2) .cardArt {
   background:
-    radial-gradient(circle at 25% 35%, rgb(91 160 185 / 36%), transparent 34%),
-    linear-gradient(135deg, #172f3b, #19232f 55%, #3b3654);
+    radial-gradient(circle at 25% 35%, rgb(255 193 92 / 30%), transparent 34%),
+    linear-gradient(135deg, #352519, #1a1714 55%, #46301f);
 }
 
 .card:nth-child(3n) .cardArt {
   background:
-    radial-gradient(circle at 68% 28%, rgb(216 151 110 / 30%), transparent 34%),
-    linear-gradient(135deg, #39263a, #202432 55%, #38435d);
+    radial-gradient(circle at 68% 28%, rgb(255 122 26 / 34%), transparent 34%),
+    linear-gradient(135deg, #46301f, #1d1915 55%, #31251c);
 }
 
 .playIcon {
@@ -266,14 +268,14 @@
 
 .cardText strong {
   overflow: hidden;
-  color: #eef2fa;
+  color: #f7f4ef;
   font-size: 0.9rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .cardText > span {
-  color: #8e9bb0;
+  color: #918980;
   font-size: 0.72rem;
 }
 

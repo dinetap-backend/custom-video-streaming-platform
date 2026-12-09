@@ -2,9 +2,9 @@
   position: sticky;
   z-index: 20;
   top: 0;
-  border-bottom: 1px solid rgb(41 53 73 / 80%);
-  background: rgb(11 16 24 / 92%);
-  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgb(255 184 92 / 10%);
+  background: rgb(9 9 9 / 88%);
+  backdrop-filter: blur(18px);
 }
 
 .navigation {
@@ -18,12 +18,24 @@
 }
 
 .brand {
-  color: #e8edf6;
+  color: #f7f4ef;
   font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.18em;
   text-decoration: none;
   white-space: nowrap;
+}
+
+.brand::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 9px;
+  border-radius: 2px;
+  background: #ff7a1a;
+  box-shadow: 0 0 18px rgb(255 122 26 / 55%);
+  transform: rotate(45deg);
 }
 
 .links {
@@ -39,7 +51,7 @@
   padding: 8px 13px;
   border: 1px solid transparent;
   border-radius: 8px;
-  color: #b7c2d4;
+  color: #b9b2a8;
   font-size: 0.84rem;
   font-weight: 600;
   text-decoration: none;
@@ -48,20 +60,20 @@
 
 .link:hover,
 .link[aria-current="page"] {
-  border-color: #344258;
-  background: #151f2d;
-  color: #f4f7fc;
+  border-color: rgb(255 154 61 / 24%);
+  background: #1a1714;
+  color: #fff8f0;
 }
 
 .signIn {
-  border-color: #526bd0;
-  background: #263862;
-  color: #fff;
+  border-color: #ff7a1a;
+  background: #ff7a1a;
+  color: #17100a;
 }
 
 .signIn:hover {
-  border-color: #7188ee;
-  background: #334b84;
+  border-color: #ff9a3d;
+  background: #ff9a3d;
 }
 
 .error {
