@@ -348,8 +348,8 @@ export class VideosService {
     }
 
     return {
-      kind: "redirect" as const,
-      url: await this.objectStorage.createPlaybackAssetUrl(objectKey)
+      kind: "segment" as const,
+      ...await this.objectStorage.getPlaybackSegment(objectKey)
     };
   }
 

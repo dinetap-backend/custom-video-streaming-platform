@@ -239,6 +239,23 @@ export class ObjectStorageService implements OnModuleDestroy {
     return object.Body.transformToString();
   }
 
+  async getPlaybackSegment(objectKey: string) {
+    const object = await this.client.send(
+      new GetObjectCommand({
+        Bucket: this.playbackBucket,
+        Key: objectKey
+      })
+    );
+    if (!object.Body) {
+      throw new Error(`Playback segment ${objectKey} has no response body`);
+    }
+
+    return {
+      body: Buffer.from(await object.Body.transformToByteArray()),
+      contentLength: object.ContentLength
+    };
+  }
+
   createPlaybackAssetUrl(objectKey: string) {
     return getSignedUrl(
       this.client,

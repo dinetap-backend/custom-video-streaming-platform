@@ -161,7 +161,14 @@ export class VideosController {
         .send(playbackAsset.body);
     }
 
-    return response.redirect(307, playbackAsset.url);
+    if (playbackAsset.contentLength) {
+      response.set("Content-Length", String(playbackAsset.contentLength));
+    }
+    response.set("Accept-Ranges", "bytes");
+    return response
+      .status(200)
+      .type("video/mp2t")
+      .send(playbackAsset.body);
   }
 
   @Get(":id/thumbnail")
