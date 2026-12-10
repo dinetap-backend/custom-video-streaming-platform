@@ -60,6 +60,35 @@
   font-size: 0.84rem;
 }
 
+.profileActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.deleteAccountButton {
+  padding: 9px 12px;
+  border: 1px solid #64363d;
+  border-radius: 8px;
+  background: #321b20;
+  color: #ffd1d1;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.deleteAccountButton:hover:not(:disabled) {
+  border-color: #b94a56;
+  background: #482027;
+}
+
+.deleteAccountButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .videosSection {
   margin-top: 36px;
 }
@@ -258,6 +287,13 @@
     align-items: flex-start;
     gap: 16px;
     padding: 22px 18px;
+    flex-wrap: wrap;
+  }
+
+  .profileActions {
+    flex-basis: 100%;
+    align-items: flex-start;
+    margin-left: 80px;
   }
 
   .avatar {

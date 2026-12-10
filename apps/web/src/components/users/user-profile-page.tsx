@@ -11,6 +11,7 @@ import type {
 import {
   AUTH_SESSION_CHANGE_EVENT,
   type AuthSession,
+  clearStoredSession,
   fetchWithAuth,
   loadStoredSession
 } from "../../lib/auth-session";
@@ -46,6 +47,10 @@ export default function UserProfilePage({ userId }: { userId: string }) {
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [videoActionError, setVideoActionError] = useState<string | null>(null);
   const [deletingVideoId, setDeletingVideoId] = useState<string | null>(null);
+  const [accountActionError, setAccountActionError] = useState<string | null>(
+    null
+  );
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
 
   useEffect(() => {
     function syncSession() {
@@ -169,6 +174,38 @@ export default function UserProfilePage({ userId }: { userId: string }) {
     }
   }
 
+  async function deleteAccount() {
+    if (
+      !session ||
+      !window.confirm(
+        "Permanently delete your account, uploads, comments, and reactions? This cannot be undone."
+      )
+    ) {
+      return;
+    }
+
+    setAccountActionError(null);
+    setIsDeletingAccount(true);
+    try {
+      const response = await fetchWithAuth(
+        "/users/me",
+        { method: "DELETE" },
+        session,
+        setSession
+      );
+      await readApiResponse<{ deleted: boolean }>(response);
+      clearStoredSession();
+      setSession(null);
+      window.location.assign("/");
+    } catch (error) {
+      setAccountActionError(
+        error instanceof Error ? error.message : "Could not delete your account."
+      );
+    } finally {
+      setIsDeletingAccount(false);
+    }
+  }
+
   return (
     <main className={styles.page}>
       {isLoadingProfile && (
@@ -195,6 +232,23 @@ export default function UserProfilePage({ userId }: { userId: string }) {
                 Member since {formatDate(profile.createdAt)}
               </p>
             </div>
+            {isOwner && (
+              <div className={styles.profileActions}>
+                <button
+                  className={styles.deleteAccountButton}
+                  type="button"
+                  onClick={() => void deleteAccount()}
+                  disabled={isDeletingAccount || deletingVideoId !== null}
+                >
+                  {isDeletingAccount ? "Deleting account..." : "Delete account"}
+                </button>
+                {accountActionError && (
+                  <p className={styles.error} role="alert">
+                    {accountActionError}
+                  </p>
+                )}
+              </div>
+            )}
           </section>
 
           <section className={styles.videosSection} aria-labelledby="videos-title">
