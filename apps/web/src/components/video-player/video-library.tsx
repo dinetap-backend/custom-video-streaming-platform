@@ -75,15 +75,10 @@ export default function VideoLibrary({
       <section
         id="videos"
         className={styles.library}
-        aria-labelledby="library-title"
+        aria-label={activeSearch ? `Search results for "${activeSearch}"` : "Videos"}
       >
         <div className={styles.sectionHeader}>
-          <div>
-            <p className={styles.eyebrow}>THE LIBRARY</p>
-            <h2 id="library-title">
-              {activeSearch ? `Results for "${activeSearch}"` : "Latest videos"}
-            </h2>
-          </div>
+          {activeSearch && <h2>Results for "{activeSearch}"</h2>}
           <div className={styles.pagination}>
             <button
               type="button"
