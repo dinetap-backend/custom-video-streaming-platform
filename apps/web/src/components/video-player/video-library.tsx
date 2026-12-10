@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import type { FormEvent } from "react";
 import type {
   PaginatedVideos,
   Video
@@ -20,13 +19,16 @@ function formatDate(value: string) {
     : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
 }
 
-export default function VideoLibrary() {
+export default function VideoLibrary({
+  initialSearch
+}: {
+  initialSearch: string;
+}) {
   const [videos, setVideos] = useState<Video[]>([]);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [activeSearch, setActiveSearch] = useState("");
+  const [activeSearch] = useState(initialSearch);
   const [isLoading, setIsLoading] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
 
@@ -68,12 +70,6 @@ export default function VideoLibrary() {
     return () => abortController.abort();
   }, [activeSearch, page]);
 
-  function submitSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setPage(1);
-    setActiveSearch(searchTerm.trim());
-  }
-
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -94,39 +90,6 @@ export default function VideoLibrary() {
               : `${videos.length} on this page`}
         </span>
       </header>
-
-      <form className={styles.searchForm} role="search" onSubmit={submitSearch}>
-        <label className={styles.searchLabel} htmlFor="video-search">
-          Search video titles and descriptions
-        </label>
-        <div className={styles.searchControls}>
-          <input
-            id="video-search"
-            className={styles.searchInput}
-            type="search"
-            maxLength={200}
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.currentTarget.value)}
-            placeholder="Try a title or keyword"
-          />
-          <button className={styles.searchButton} type="submit">
-            Search
-          </button>
-          {(searchTerm || activeSearch) && (
-            <button
-              className={styles.clearSearchButton}
-              type="button"
-              onClick={() => {
-                setSearchTerm("");
-                setActiveSearch("");
-                setPage(1);
-              }}
-            >
-              Clear
-            </button>
-          )}
-        </div>
-      </form>
 
       <section
         id="videos"

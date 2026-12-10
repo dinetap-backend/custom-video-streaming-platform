@@ -51,75 +51,6 @@
   white-space: nowrap;
 }
 
-.searchForm {
-  max-width: 680px;
-  margin: 0 0 34px;
-}
-
-.searchLabel {
-  display: block;
-  margin-bottom: 8px;
-  color: #b9b2a8;
-  font-size: 0.78rem;
-  font-weight: 650;
-}
-
-.searchControls {
-  display: flex;
-  gap: 9px;
-}
-
-.searchInput {
-  min-width: 0;
-  min-height: 44px;
-  flex: 1;
-  padding: 10px 13px;
-  border: 1px solid #332e28;
-  border-radius: 9px;
-  background: #151411;
-  color: #f7f4ef;
-  font: inherit;
-  font-size: 0.88rem;
-}
-
-.searchInput::placeholder {
-  color: #777065;
-}
-
-.searchInput:focus {
-  border-color: #ff7a1a;
-  outline: 2px solid rgb(255 122 26 / 16%);
-}
-
-.searchButton,
-.clearSearchButton {
-  min-height: 44px;
-  padding: 9px 15px;
-  border: 1px solid #332e28;
-  border-radius: 9px;
-  background: #1d1a17;
-  color: #f7f4ef;
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 650;
-}
-
-.searchButton {
-  border-color: #ff7a1a;
-  background: #ff7a1a;
-  color: #17100a;
-}
-
-.searchButton:hover {
-  background: #ff9a3d;
-}
-
-.clearSearchButton:hover {
-  border-color: #ff9a3d;
-  background: #29231d;
-}
-
 .library {
   padding-top: 4px;
   scroll-margin-top: 84px;
@@ -315,18 +246,6 @@
   .header {
     align-items: flex-start;
     flex-direction: column;
-  }
-
-  .searchForm {
-    margin-bottom: 28px;
-  }
-
-  .searchControls {
-    flex-wrap: wrap;
-  }
-
-  .searchInput {
-    flex-basis: 100%;
   }
 
   .sectionHeader {

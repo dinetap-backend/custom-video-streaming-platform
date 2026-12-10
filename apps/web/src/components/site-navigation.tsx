@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import {
   AUTH_SESSION_CHANGE_EVENT,
   loadStoredSession
@@ -12,8 +13,10 @@ import styles from "./site-navigation.module.css";
 
 export default function SiteNavigation() {
   const pathname = usePathname();
+  const router = useRouter();
   const [session, setSession] = useState<AuthSession | null>(null);
   const [sessionError, setSessionError] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     function syncSession() {
@@ -33,9 +36,31 @@ export default function SiteNavigation() {
       window.removeEventListener(AUTH_SESSION_CHANGE_EVENT, syncSession);
   }, []);
 
+  useEffect(() => {
+    function syncSearch() {
+      setSearchTerm(new URLSearchParams(window.location.search).get("q") ?? "");
+    }
+
+    syncSearch();
+    window.addEventListener("popstate", syncSearch);
+    return () => window.removeEventListener("popstate", syncSearch);
+  }, [pathname]);
+
   const profileHref = session
     ? `/users/${encodeURIComponent(session.user.id)}`
     : undefined;
+
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const query = searchTerm.trim().slice(0, 200);
+    setSearchTerm(query);
+    router.push(query ? `/?q=${encodeURIComponent(query)}#videos` : "/#videos");
+  }
+
+  function clearSearch() {
+    setSearchTerm("");
+    router.push("/#videos");
+  }
 
   return (
     <header className={styles.header}>
@@ -43,6 +68,32 @@ export default function SiteNavigation() {
         <Link className={styles.brand} href="/#videos">
           FLARE
         </Link>
+        <form className={styles.searchForm} role="search" onSubmit={submitSearch}>
+          <label className={styles.visuallyHidden} htmlFor="navigation-search">
+            Search video titles and descriptions
+          </label>
+          <input
+            id="navigation-search"
+            className={styles.searchInput}
+            type="search"
+            maxLength={200}
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.currentTarget.value)}
+            placeholder="Search videos"
+          />
+          <button className={styles.searchButton} type="submit">
+            Search
+          </button>
+          {searchTerm && (
+            <button
+              className={styles.clearSearchButton}
+              type="button"
+              onClick={clearSearch}
+            >
+              Clear
+            </button>
+          )}
+        </form>
         <div className={styles.links}>
           <Link
             className={styles.link}
