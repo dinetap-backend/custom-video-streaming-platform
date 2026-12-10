@@ -134,15 +134,17 @@
   color: #fff8f0;
 }
 
-.signIn {
+.navAction[aria-current="page"] {
+  border-color: transparent;
+  background: transparent;
+  color: #b9b2a8;
+}
+
+.navAction:hover,
+.navAction:focus-visible {
   border-color: #ff7a1a;
   background: #ff7a1a;
   color: #17100a;
-}
-
-.signIn:hover {
-  border-color: #ff9a3d;
-  background: #ff9a3d;
 }
 
 .error {

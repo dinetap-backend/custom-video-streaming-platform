@@ -96,14 +96,14 @@ export default function SiteNavigation() {
         </form>
         <div className={styles.links}>
           <Link
-            className={styles.link}
+            className={`${styles.link} ${styles.navAction}`}
             href="/#videos"
             aria-current={pathname === "/" ? "page" : undefined}
           >
             Videos
           </Link>
           <Link
-            className={`${styles.link} ${session ? "" : styles.signIn}`}
+            className={`${styles.link} ${session ? "" : styles.navAction}`}
             href="/upload"
             aria-current={pathname === "/upload" ? "page" : undefined}
           >
