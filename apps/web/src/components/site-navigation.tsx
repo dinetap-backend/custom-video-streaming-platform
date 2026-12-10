@@ -56,7 +56,7 @@ export default function SiteNavigation() {
             href="/upload"
             aria-current={pathname === "/upload" ? "page" : undefined}
           >
-            Upload
+            {session ? "Upload" : "Sign in"}
           </Link>
           {session && profileHref ? (
             <Link

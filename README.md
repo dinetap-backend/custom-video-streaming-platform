@@ -22,12 +22,15 @@ pnpm dev
 ```
 
 The web app is available at <http://localhost:3000> and the API at
-<http://localhost:3001>.
+<http://localhost:3001>. Browser API requests use the same-origin `/api` route,
+which the web server forwards to `API_INTERNAL_URL` (default
+`http://127.0.0.1:3001`). This also allows one temporary tunnel to serve both
+the app and API.
 The home page lists videos; each video opens `/watch/:id`, with a Video.js
 player backed by HLS.js adaptive bitrate streaming, video details, a view
 counter, and related videos. In production, set `CDN_BASE_URL` to the media CDN
 custom domain to deliver HLS directly from the CDN. Without it, playback uses
-the API proxy configured by `API_PUBLIC_URL`.
+the same-origin API proxy and streams media segments through the API.
 
 Set distinct, random values for `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`
 before starting the API. Generate each with `openssl rand -base64 48`.
@@ -57,9 +60,8 @@ in tab-scoped session storage, and refreshes access tokens when needed.
 full-text search, for example `GET /videos?q=mountain+bike&page=1&limit=20`.
 `GET /videos/:id` returns video details and a `playbackUrl` when the video is
 ready. With `CDN_BASE_URL`, `playbackUrl` points to the CDN master playlist;
-otherwise the API playback endpoint rewrites private HLS playlists and
-redirects media segments through short-lived object-storage URLs. Set
-`API_PUBLIC_URL` to the externally reachable API origin for this fallback.
+otherwise the API playback endpoint rewrites private HLS playlists and streams
+media segments through the same-origin API proxy.
 `GET /videos/:id/related` returns up to six recent ready videos, and the watch
 page records one view per page visit through `POST /videos/:id/view`.
 Public channel pages are available at `/users/:id`; their ready uploads are

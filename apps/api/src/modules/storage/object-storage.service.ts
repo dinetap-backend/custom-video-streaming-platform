@@ -6,8 +6,10 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import {
+  DeleteObjectsCommand,
   GetObjectCommand,
   HeadObjectCommand,
+  ListObjectsV2Command,
   type HeadObjectCommandOutput,
   PutObjectCommand,
   S3Client,
@@ -225,6 +227,27 @@ export class ObjectStorageService implements OnModuleDestroy {
     };
   }
 
+  async deleteVideoAssets(
+    userId: string,
+    videoId: string,
+    sourceObjectKey: string | null
+  ) {
+    if (
+      sourceObjectKey &&
+      !sourceObjectKey.startsWith(`videos/${userId}/`)
+    ) {
+      throw new Error("Video source object key is outside its owner's storage");
+    }
+
+    if (sourceObjectKey) {
+      await this.deleteObjects(this.bucket, [sourceObjectKey]);
+    }
+    await this.deletePrefix(
+      this.playbackBucket,
+      `processed/${videoId}/`
+    );
+  }
+
   async getPlaybackPlaylist(objectKey: string) {
     const object = await this.client.send(
       new GetObjectCommand({
@@ -265,6 +288,44 @@ export class ObjectStorageService implements OnModuleDestroy {
       }),
       { expiresIn: PLAYBACK_URL_TTL_SECONDS }
     );
+  }
+
+  private async deletePrefix(bucket: string, prefix: string) {
+    let continuationToken: string | undefined;
+    do {
+      const response = await this.client.send(
+        new ListObjectsV2Command({
+          Bucket: bucket,
+          Prefix: prefix,
+          ContinuationToken: continuationToken
+        })
+      );
+      const keys = (response.Contents ?? []).flatMap((object) =>
+        object.Key ? [object.Key] : []
+      );
+      await this.deleteObjects(bucket, keys);
+      if (response.IsTruncated && !response.NextContinuationToken) {
+        throw new Error("Object storage returned an incomplete video listing");
+      }
+      continuationToken = response.NextContinuationToken;
+    } while (continuationToken);
+  }
+
+  private async deleteObjects(bucket: string, keys: string[]) {
+    for (let offset = 0; offset < keys.length; offset += 1000) {
+      const response = await this.client.send(
+        new DeleteObjectsCommand({
+          Bucket: bucket,
+          Delete: {
+            Objects: keys.slice(offset, offset + 1000).map((Key) => ({ Key })),
+            Quiet: true
+          }
+        })
+      );
+      if (response.Errors?.length) {
+        throw new Error("Object storage failed to delete some video assets");
+      }
+    }
   }
 
   onModuleDestroy() {

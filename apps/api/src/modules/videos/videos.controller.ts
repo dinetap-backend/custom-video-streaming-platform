@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Post,
@@ -232,5 +233,14 @@ export class VideosController {
     @Req() request: AuthenticatedRequest
   ) {
     return this.videosService.completeUpload(request.user.id, body);
+  }
+
+  @Delete(":id")
+  @UseGuards(JwtAuthGuard)
+  deleteVideo(
+    @Param("id") id: string,
+    @Req() request: AuthenticatedRequest
+  ) {
+    return this.videosService.deleteVideo(id, request.user.id);
   }
 }

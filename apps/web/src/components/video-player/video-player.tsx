@@ -126,9 +126,12 @@ export default function VideoPlayer({
       });
 
       if (HlsPlayer.isSupported()) {
-        hls = new HlsPlayer({ enableWorker: true });
+        hls = new HlsPlayer({
+          enableWorker: true,
+          capLevelToPlayerSize: true
+        });
         hls.on(HlsPlayer.Events.ERROR, (_event, data) => {
-          if (data.fatal) {
+          if (!disposed && data.fatal) {
             setError("The stream could not be loaded. Please try again later.");
           }
         });

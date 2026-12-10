@@ -28,10 +28,10 @@ thumbnail variants and generated-frame choices.
 
 Public video reads use page/limit pagination. Ready video details include a
 playback URL. Without a CDN, the API serves and rewrites HLS playlists, then
-redirects media segments to short-lived presigned object-storage URLs.
-`API_PUBLIC_URL` configures the externally reachable API origin for that
-fallback. The watch page increments an atomic `viewsCount` via an explicit
-endpoint and loads up to six recent ready videos as related items.
+streams media segments through the same-origin `/api` proxy. The web server
+forwards `/api/*` requests to `API_INTERNAL_URL`. The watch page increments an
+atomic `viewsCount` via an explicit endpoint and loads up to six recent ready
+videos as related items.
 Video listing accepts an optional search term and uses PostgreSQL full-text
 search across titles and descriptions, backed by a GIN expression index.
 

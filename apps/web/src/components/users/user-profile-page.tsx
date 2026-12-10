@@ -8,6 +8,12 @@ import type {
   UserProfile,
   Video
 } from "@video-platform/shared-types";
+import {
+  AUTH_SESSION_CHANGE_EVENT,
+  type AuthSession,
+  fetchWithAuth,
+  loadStoredSession
+} from "../../lib/auth-session";
 import { API_BASE_URL, readApiResponse } from "../../lib/video-api";
 import styles from "./user-profile-page.module.css";
 
@@ -36,6 +42,29 @@ export default function UserProfilePage({ userId }: { userId: string }) {
   const [page, setPage] = useState(1);
   const [videosError, setVideosError] = useState<string | null>(null);
   const [isLoadingVideos, setIsLoadingVideos] = useState(true);
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [sessionError, setSessionError] = useState<string | null>(null);
+  const [videoActionError, setVideoActionError] = useState<string | null>(null);
+  const [deletingVideoId, setDeletingVideoId] = useState<string | null>(null);
+
+  useEffect(() => {
+    function syncSession() {
+      try {
+        setSession(loadStoredSession());
+        setSessionError(null);
+      } catch (error) {
+        setSession(null);
+        setSessionError(
+          error instanceof Error ? error.message : "Could not restore your session."
+        );
+      }
+    }
+
+    syncSession();
+    window.addEventListener(AUTH_SESSION_CHANGE_EVENT, syncSession);
+    return () =>
+      window.removeEventListener(AUTH_SESSION_CHANGE_EVENT, syncSession);
+  }, []);
 
   useEffect(() => {
     const abortController = new AbortController();
@@ -104,6 +133,41 @@ export default function UserProfilePage({ userId }: { userId: string }) {
 
   const pageCount = Math.max(totalPages, 1);
   const initials = profile?.displayName.trim().slice(0, 1).toUpperCase() ?? "?";
+  const isOwner = session?.user.id === userId;
+
+  async function deleteVideo(video: Video) {
+    if (
+      !session ||
+      !window.confirm(`Delete "${video.title}"? This cannot be undone.`)
+    ) {
+      return;
+    }
+
+    setVideoActionError(null);
+    setDeletingVideoId(video.id);
+    try {
+      const response = await fetchWithAuth(
+        `/videos/${encodeURIComponent(video.id)}`,
+        { method: "DELETE" },
+        session,
+        setSession
+      );
+      await readApiResponse<{ deleted: boolean }>(response);
+      const nextTotal = Math.max(0, total - 1);
+      setVideos((current) => current.filter((item) => item.id !== video.id));
+      setTotal(nextTotal);
+      setTotalPages(Math.ceil(nextTotal / PAGE_SIZE));
+      if (videos.length === 1 && page > 1) {
+        setPage(page - 1);
+      }
+    } catch (error) {
+      setVideoActionError(
+        error instanceof Error ? error.message : "Could not delete this video."
+      );
+    } finally {
+      setDeletingVideoId(null);
+    }
+  }
 
   return (
     <main className={styles.page}>
@@ -152,6 +216,16 @@ export default function UserProfilePage({ userId }: { userId: string }) {
                 {videosError}
               </p>
             )}
+            {sessionError && isOwner && (
+              <p className={styles.error} role="alert">
+                {sessionError}
+              </p>
+            )}
+            {videoActionError && (
+              <p className={styles.error} role="alert">
+                {videoActionError}
+              </p>
+            )}
             {isLoadingVideos && (
               <p className={styles.notice} role="status">
                 Loading videos...
@@ -190,6 +264,19 @@ export default function UserProfilePage({ userId }: { userId: string }) {
                           <span>{formatViews(video.viewsCount)}</span>
                         </span>
                       </Link>
+                      {isOwner && (
+                        <div className={styles.cardActions}>
+                          <button
+                            type="button"
+                            onClick={() => void deleteVideo(video)}
+                            disabled={deletingVideoId !== null}
+                          >
+                            {deletingVideoId === video.id
+                              ? "Deleting..."
+                              : "Delete video"}
+                          </button>
+                        </div>
+                      )}
                     </article>
                   ))}
                 </div>

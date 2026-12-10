@@ -13,8 +13,22 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
 const VARIANTS = [
-  { name: "720p", height: 720, bitrate: "2800k", maxRate: "2996k", buffer: "4200k" },
-  { name: "1080p", height: 1080, bitrate: "5000k", maxRate: "5350k", buffer: "7500k" }
+  {
+    name: "720p",
+    height: 720,
+    bitrate: "2800k",
+    maxRate: "2996k",
+    buffer: "4200k",
+    bandwidth: 3_000_000
+  },
+  {
+    name: "1080p",
+    height: 1080,
+    bitrate: "5000k",
+    maxRate: "5350k",
+    buffer: "7500k",
+    bandwidth: 5_500_000
+  }
 ] as const;
 
 const THUMBNAIL_SIZES = [
@@ -81,6 +95,60 @@ function getVideoDuration(inputPath: string) {
     throw new Error("The uploaded video has no valid duration");
   }
   return duration;
+}
+
+function getHlsCodecs(segmentPath: string) {
+  const result = spawnSync(
+    "ffprobe",
+    [
+      "-v",
+      "error",
+      "-show_entries",
+      "stream=codec_name,codec_type,profile,level",
+      "-of",
+      "json",
+      segmentPath
+    ],
+    { encoding: "utf8" }
+  );
+  if (result.error) {
+    throw new Error("Unable to inspect HLS codecs with ffprobe", {
+      cause: result.error
+    });
+  }
+  if (result.status !== 0) {
+    throw new Error(`HLS codec inspection failed: ${result.stderr}`);
+  }
+
+  const probe = JSON.parse(result.stdout) as {
+    streams?: Array<{
+      codec_name?: string;
+      codec_type?: string;
+      profile?: string;
+      level?: number;
+    }>;
+  };
+  const video = probe.streams?.find(
+    (stream) => stream.codec_type === "video" && stream.codec_name === "h264"
+  );
+  const profile = video?.profile
+    ? {
+        "Constrained Baseline": "42c0",
+        Baseline: "4200",
+        Main: "4d00",
+        "Constrained High": "64c0",
+        High: "6400"
+      }[video.profile]
+    : undefined;
+  if (!video || !profile || typeof video.level !== "number") {
+    throw new Error(`Unable to determine HLS video codec for ${segmentPath}`);
+  }
+
+  const codecs = [`avc1.${profile}${video.level.toString(16).padStart(2, "0")}`];
+  if (probe.streams?.some((stream) => stream.codec_type === "audio")) {
+    codecs.push("mp4a.40.2");
+  }
+  return codecs.join(",");
 }
 
 function runFfmpeg(args: string[], task: string): Promise<void> {
@@ -221,7 +289,8 @@ export async function transcodeVideo(
   prisma: PrismaClient,
   s3: S3Client,
   sourceBucket: string,
-  outputBucket = sourceBucket
+  outputBucket = sourceBucket,
+  force = false
 ): Promise<void> {
   const video = await prisma.video.findUnique({
     where: { id: videoId },
@@ -238,7 +307,7 @@ export async function transcodeVideo(
   if (!video.sourceObjectKey) {
     throw new Error(`Video ${videoId} has no source object`);
   }
-  if (video.status === "READY") {
+  if (video.status === "READY" && !force) {
     return;
   }
 
@@ -312,14 +381,23 @@ export async function transcodeVideo(
       );
     }
 
+    const renditionPlaylists = VARIANTS.map((variant) => {
+      const segmentPath = join(
+        hlsDirectory,
+        variant.name,
+        "segment_00000.ts"
+      );
+      const codecs = getHlsCodecs(segmentPath);
+      return [
+        `#EXT-X-STREAM-INF:BANDWIDTH=${variant.bandwidth},CODECS="${codecs}"`,
+        `${variant.name}/index.m3u8`
+      ];
+    }).flat();
     const masterPlaylist = [
       "#EXTM3U",
       "#EXT-X-VERSION:3",
       "#EXT-X-INDEPENDENT-SEGMENTS",
-      "#EXT-X-STREAM-INF:BANDWIDTH=3000000",
-      "720p/index.m3u8",
-      "#EXT-X-STREAM-INF:BANDWIDTH=5500000",
-      "1080p/index.m3u8",
+      ...renditionPlaylists,
       ""
     ].join("\n");
     await writeFile(join(hlsDirectory, "master.m3u8"), masterPlaylist);

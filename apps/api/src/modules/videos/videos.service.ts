@@ -45,7 +45,6 @@ const VIDEO_DETAIL_CACHE_TTL_SECONDS = 30;
 
 @Injectable()
 export class VideosService {
-  private readonly publicApiUrl: URL;
   private readonly cdnBaseUrl: URL | undefined;
 
   constructor(
@@ -55,14 +54,6 @@ export class VideosService {
     private readonly redisCache: RedisCacheService,
     config: ConfigService
   ) {
-    const port = config.get<string>("API_PORT") ?? "3001";
-    this.publicApiUrl = new URL(
-      config.get<string>("API_PUBLIC_URL") ?? `http://localhost:${port}`
-    );
-    if (!["http:", "https:"].includes(this.publicApiUrl.protocol)) {
-      throw new Error("API_PUBLIC_URL must use http:// or https://");
-    }
-
     const cdnBaseUrl = config.get<string>("CDN_BASE_URL")?.trim();
     if (cdnBaseUrl) {
       this.cdnBaseUrl = new URL(cdnBaseUrl);
@@ -500,6 +491,36 @@ export class VideosService {
     return this.withPlaybackUrl(video);
   }
 
+  async deleteVideo(videoId: string, userId: string) {
+    const video = await this.prisma.video.findUnique({
+      where: { id: videoId },
+      select: {
+        id: true,
+        userId: true,
+        sourceObjectKey: true
+      }
+    });
+    if (!video) {
+      throw new NotFoundException(`Video ${videoId} was not found`);
+    }
+    if (video.userId !== userId) {
+      throw new ForbiddenException("You can only delete your own videos");
+    }
+
+    await this.objectStorage.deleteVideoAssets(
+      userId,
+      videoId,
+      video.sourceObjectKey
+    );
+    await this.prisma.video.delete({ where: { id: videoId } });
+    await this.redisCache.delete(
+      `${VIDEO_CACHE_PREFIX}:video:${videoId}`
+    );
+    await this.invalidateVideoLists();
+
+    return { deleted: true };
+  }
+
   private withPlaybackUrl<
     T extends {
       id: string;
@@ -621,12 +642,8 @@ export class VideosService {
       return this.createCdnAssetUrl(objectKey);
     }
 
-    const url = new URL(
-      `/videos/${encodeURIComponent(videoId)}/thumbnail`,
-      this.publicApiUrl
-    );
-    url.searchParams.set("asset", objectKey);
-    return url.toString();
+    const query = new URLSearchParams({ asset: objectKey });
+    return `/api/videos/${encodeURIComponent(videoId)}/thumbnail?${query}`;
   }
 
   private createCdnAssetUrl(objectKey: string) {
@@ -677,12 +694,8 @@ export class VideosService {
       return new URL(encodedKey, this.cdnBaseUrl).toString();
     }
 
-    const url = new URL(
-      `/videos/${encodeURIComponent(videoId)}/playback`,
-      this.publicApiUrl
-    );
-    url.searchParams.set("asset", "master.m3u8");
-    return url.toString();
+    const query = new URLSearchParams({ asset: "master.m3u8" });
+    return `/api/videos/${encodeURIComponent(videoId)}/playback?${query}`;
   }
 
   private rewritePlaylist(videoId: string, asset: string, playlist: string) {
@@ -692,12 +705,8 @@ export class VideosService {
     const createAssetUrl = (uri: string) => {
       const childAsset = `${assetDirectory}${uri}`;
       this.validatePlaybackAsset(childAsset);
-      const url = new URL(
-        `/videos/${encodeURIComponent(videoId)}/playback`,
-        this.publicApiUrl
-      );
-      url.searchParams.set("asset", childAsset);
-      return url.toString();
+      const query = new URLSearchParams({ asset: childAsset });
+      return `/api/videos/${encodeURIComponent(videoId)}/playback?${query}`;
     };
 
     return playlist
