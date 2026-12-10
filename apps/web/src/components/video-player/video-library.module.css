@@ -1,19 +1,14 @@
 .page {
   width: min(1120px, calc(100% - 40px));
   margin: 0 auto;
-  padding: 54px 0 80px;
+  padding: 30px 0 80px;
 }
 
-.header,
 .sectionHeader {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-}
-
-.header {
-  margin-bottom: 32px;
 }
 
 .eyebrow {
@@ -24,31 +19,10 @@
   letter-spacing: 0.16em;
 }
 
-.header h1,
 .sectionHeader h2 {
   margin: 0;
   color: #f7f4ef;
   letter-spacing: -0.045em;
-}
-
-.header h1 {
-  font-size: clamp(2rem, 5vw, 3.2rem);
-}
-
-.intro {
-  margin: 10px 0 0;
-  color: #aaa39a;
-  font-size: 0.98rem;
-}
-
-.libraryCount {
-  padding: 9px 13px;
-  border: 1px solid rgb(255 184 92 / 14%);
-  border-radius: 999px;
-  color: #b9b2a8;
-  background: rgb(255 255 255 / 2%);
-  font-size: 0.78rem;
-  white-space: nowrap;
 }
 
 .library {
@@ -241,11 +215,6 @@
   .page {
     width: min(100% - 28px, 1120px);
     padding-top: 32px;
-  }
-
-  .header {
-    align-items: flex-start;
-    flex-direction: column;
   }
 
   .sectionHeader {

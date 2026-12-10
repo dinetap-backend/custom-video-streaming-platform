@@ -72,25 +72,6 @@ export default function VideoLibrary({
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.eyebrow}>YOUR VIDEO DESTINATION</p>
-          <h1>Discover videos</h1>
-          <p className={styles.intro}>
-            Find something to watch from the latest videos.
-          </p>
-        </div>
-        <span className={styles.libraryCount}>
-          {isLoading
-            ? "Loading library"
-            : activeSearch
-              ? `${new Intl.NumberFormat().format(total)} ${
-                  total === 1 ? "result" : "results"
-                }`
-              : `${videos.length} on this page`}
-        </span>
-      </header>
-
       <section
         id="videos"
         className={styles.library}
