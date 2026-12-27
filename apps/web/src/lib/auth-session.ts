@@ -91,7 +91,7 @@ function refreshSession(refreshToken: string, apiBaseUrl: string) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refreshToken })
     });
-    if (!response.ok) {
+    if (response.status === 400 || response.status === 401) {
       return null;
     }
 
@@ -130,13 +130,27 @@ export async function fetchWithAuth(
     return fetch(`${normalizedApiBaseUrl}${path}`, { ...init, headers });
   };
 
-  const response = await send(session.accessToken);
+  // Another request may have rotated the tokens since the caller read them.
+  // Reusing the old, revoked refresh token would sign the user out.
+  const latestSession = () => {
+    const stored = loadStoredSession();
+    return stored?.user.id === session.user.id ? stored : session;
+  };
+
+  const sentSession = latestSession();
+  const response = await send(sentSession.accessToken);
   if (response.status !== 401 || init.signal?.aborted) {
     return response;
   }
 
+  const currentSession = latestSession();
+  if (currentSession.accessToken !== sentSession.accessToken) {
+    onSessionChange(currentSession);
+    return send(currentSession.accessToken);
+  }
+
   const nextSession = await refreshSession(
-    session.refreshToken,
+    currentSession.refreshToken,
     normalizedApiBaseUrl
   );
   if (!nextSession) {

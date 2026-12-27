@@ -1,14 +1,17 @@
 import {
+  DeleteObjectCommand,
   GetObjectCommand,
   PutObjectCommand,
   S3Client
 } from "@aws-sdk/client-s3";
 import { PrismaClient } from "@video-platform/database";
+import { UnrecoverableError } from "bullmq";
 import { createWriteStream, createReadStream } from "node:fs";
 import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { spawn, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { basename, extname, join, relative, sep } from "node:path";
+import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
@@ -67,7 +70,7 @@ function findVideoEncoder() {
   throw new Error("FFmpeg must include either libx264 or libopenh264");
 }
 
-function getVideoDuration(inputPath: string) {
+async function getVideoDuration(inputPath: string): Promise<number> {
   const result = spawnSync(
     "ffprobe",
     [
@@ -91,10 +94,47 @@ function getVideoDuration(inputPath: string) {
   }
 
   const duration = Number(result.stdout.trim());
-  if (!Number.isFinite(duration) || duration <= 0) {
+  if (Number.isFinite(duration) && duration > 0) {
+    return duration;
+  }
+  return getLastPacketTime(inputPath);
+}
+
+// Browser-recorded WebM files usually have no duration in their header.
+async function getLastPacketTime(inputPath: string) {
+  const child = spawn(
+    "ffprobe",
+    [
+      "-v",
+      "error",
+      "-select_streams",
+      "v:0",
+      "-show_entries",
+      "packet=pts_time",
+      "-of",
+      "default=noprint_wrappers=1:nokey=1",
+      inputPath
+    ],
+    { stdio: ["ignore", "pipe", "ignore"] }
+  );
+  const exitCode = new Promise<number | null>((resolve, reject) => {
+    child.once("error", reject);
+    child.once("close", resolve);
+  });
+  let lastTime = 0;
+  const readTimes = (async () => {
+    for await (const line of createInterface({ input: child.stdout })) {
+      const time = Number(line);
+      if (Number.isFinite(time)) {
+        lastTime = Math.max(lastTime, time);
+      }
+    }
+  })();
+  const [code] = await Promise.all([exitCode, readTimes]);
+  if (code !== 0 || lastTime <= 0) {
     throw new Error("The uploaded video has no valid duration");
   }
-  return duration;
+  return lastTime;
 }
 
 function getHlsCodecs(segmentPath: string) {
@@ -184,7 +224,7 @@ async function generateThumbnailFrames(
   inputPath: string,
   outputDirectory: string
 ) {
-  const duration = getVideoDuration(inputPath);
+  const duration = await getVideoDuration(inputPath);
   const lastSafeTimestamp = Math.max(0, duration - Math.min(0.05, duration / 2));
 
   for (const [index, framePoint] of THUMBNAIL_FRAME_POINTS.entries()) {
@@ -302,7 +342,8 @@ export async function transcodeVideo(
   });
 
   if (!video) {
-    throw new Error(`Video ${videoId} was not found`);
+    // Deleted before processing started, so retrying cannot help.
+    throw new UnrecoverableError(`Video ${videoId} was not found`);
   }
   if (!video.sourceObjectKey) {
     throw new Error(`Video ${videoId} has no source object`);
@@ -403,11 +444,12 @@ export async function transcodeVideo(
     await writeFile(join(hlsDirectory, "master.m3u8"), masterPlaylist);
 
     const outputPrefix = `processed/${video.id}`;
-    for (const filePath of await listFiles(outputDirectory)) {
+    const outputFiles = await listFiles(outputDirectory);
+    for (const filePath of outputFiles) {
       await uploadOutput(s3, outputBucket, outputDirectory, filePath, outputPrefix);
     }
 
-    await prisma.video.update({
+    const updated = await prisma.video.updateMany({
       where: { id: video.id },
       data: {
         status: "READY",
@@ -417,6 +459,22 @@ export async function transcodeVideo(
         thumbnailFramesGenerated: true
       }
     });
+    if (updated.count === 0) {
+      for (const filePath of outputFiles) {
+        const relativePath = relative(outputDirectory, filePath)
+          .split(sep)
+          .join("/");
+        await s3.send(
+          new DeleteObjectCommand({
+            Bucket: outputBucket,
+            Key: `${outputPrefix}/${relativePath}`
+          })
+        );
+      }
+      throw new UnrecoverableError(
+        `Video ${video.id} was deleted while it was being processed`
+      );
+    }
   } finally {
     await rm(workDirectory, { recursive: true, force: true });
   }

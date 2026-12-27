@@ -5,7 +5,7 @@ NestJS API, a transcoding worker, and shared packages.
 
 ## Requirements
 
-- Node.js 20+
+- Node.js 20.12+
 - pnpm 9+
 - Docker (for local PostgreSQL, Redis, and MinIO)
 - FFmpeg with `libx264` or `libopenh264` (for running the worker on the host)
@@ -20,6 +20,19 @@ pnpm --filter @video-platform/database db:generate
 pnpm --filter @video-platform/database db:migrate
 pnpm dev
 ```
+
+MinIO no longer publishes its public `minio/minio` and `minio/mc` images. Either
+set `MINIO_IMAGE` and `MINIO_MC_IMAGE` to images you trust, or point the `S3_*`
+variables at a hosted S3-compatible bucket and start only the database and
+Redis:
+
+```sh
+docker compose -f infrastructure/docker-compose.yml up -d postgres redis
+```
+
+A hosted bucket must allow `PUT`, `GET`, and `HEAD` from the web app's origin in
+its CORS rules, because browsers upload to it directly. Keep port 3000 free: if
+it is taken, Next.js moves to 3001, which the API needs.
 
 The web app is available at <http://localhost:3000> and the API at
 <http://localhost:3001>. Browser API requests use the same-origin `/api` route,

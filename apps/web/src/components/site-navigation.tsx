@@ -65,7 +65,11 @@ export default function SiteNavigation() {
   return (
     <header className={styles.header}>
       <nav className={styles.navigation} aria-label="Main navigation">
-        <Link className={styles.brand} href="/#videos">
+        <Link
+          className={styles.brand}
+          href="/#videos"
+          onClick={() => setSearchTerm("")}
+        >
           FLARE
         </Link>
         <form className={styles.searchForm} role="search" onSubmit={submitSearch}>
@@ -98,6 +102,7 @@ export default function SiteNavigation() {
           <Link
             className={`${styles.link} ${styles.navAction}`}
             href="/#videos"
+            onClick={() => setSearchTerm("")}
             aria-current={pathname === "/" ? "page" : undefined}
           >
             Videos

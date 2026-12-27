@@ -9,6 +9,18 @@ export class PinoLoggerService implements LoggerService {
   }
 
   error(message: unknown, ...optionalParams: unknown[]) {
+    if (message instanceof Error) {
+      const context = optionalParams.at(-1);
+      this.logger.error(
+        {
+          context: typeof context === "string" ? context : undefined,
+          err: message
+        },
+        message.message || message.name
+      );
+      return;
+    }
+
     const stack =
       optionalParams.length > 1 && typeof optionalParams[0] === "string"
         ? optionalParams[0]

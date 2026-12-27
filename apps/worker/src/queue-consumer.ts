@@ -7,8 +7,13 @@ import {
 import { Worker } from "bullmq";
 import dotenv from "dotenv";
 import pino from "pino";
+import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { resolve } from "node:path";
 import { transcodeVideo } from "./transcoder";
+
+// Node gives up on each address after 250 ms by default, which is shorter than
+// the round trip to a distant storage region and makes requests fail randomly.
+setDefaultAutoSelectFamilyAttemptTimeout(2500);
 
 dotenv.config({ path: resolve(process.cwd(), "../../.env") });
 
@@ -56,6 +61,9 @@ function createS3Client() {
     region: process.env.S3_REGION ?? "us-east-1",
     endpoint: process.env.S3_ENDPOINT || undefined,
     forcePathStyle: process.env.S3_FORCE_PATH_STYLE === "true",
+    // Not every S3-compatible provider accepts the SDK's default checksums.
+    requestChecksumCalculation: "WHEN_REQUIRED",
+    responseChecksumValidation: "WHEN_REQUIRED",
     credentials:
       accessKeyId && secretAccessKey
         ? { accessKeyId, secretAccessKey }

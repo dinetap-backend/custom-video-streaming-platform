@@ -1,9 +1,14 @@
 import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NextFunction, Request, Response } from "express";
+import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import pino from "pino";
 import { PinoLoggerService } from "./common/pino-logger.service";
 import { AppModule } from "./modules/app.module";
+
+// Node gives up on each address after 250 ms by default, which is shorter than
+// the round trip to a distant storage region and makes requests fail randomly.
+setDefaultAutoSelectFamilyAttemptTimeout(2500);
 
 async function bootstrap() {
   const logger = pino({

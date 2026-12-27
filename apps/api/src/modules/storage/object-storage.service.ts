@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  NotFoundException,
   OnModuleDestroy
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -59,6 +60,10 @@ export class ObjectStorageService implements OnModuleDestroy {
       region: config.get<string>("S3_REGION") ?? "us-east-1",
       endpoint: config.get<string>("S3_ENDPOINT") || undefined,
       forcePathStyle: config.get<string>("S3_FORCE_PATH_STYLE") === "true",
+      // The SDK default signs the checksum of an empty body into presigned PUT
+      // URLs, which makes storage reject the browser's actual upload.
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
       credentials:
         accessKeyId && secretAccessKey
           ? { accessKeyId, secretAccessKey }
@@ -249,12 +254,7 @@ export class ObjectStorageService implements OnModuleDestroy {
   }
 
   async getPlaybackPlaylist(objectKey: string) {
-    const object = await this.client.send(
-      new GetObjectCommand({
-        Bucket: this.playbackBucket,
-        Key: objectKey
-      })
-    );
+    const object = await this.getPlaybackObject(objectKey);
     if (!object.Body) {
       throw new Error(`Playback playlist ${objectKey} has no response body`);
     }
@@ -263,12 +263,7 @@ export class ObjectStorageService implements OnModuleDestroy {
   }
 
   async getPlaybackSegment(objectKey: string) {
-    const object = await this.client.send(
-      new GetObjectCommand({
-        Bucket: this.playbackBucket,
-        Key: objectKey
-      })
-    );
+    const object = await this.getPlaybackObject(objectKey);
     if (!object.Body) {
       throw new Error(`Playback segment ${objectKey} has no response body`);
     }
@@ -288,6 +283,25 @@ export class ObjectStorageService implements OnModuleDestroy {
       }),
       { expiresIn: PLAYBACK_URL_TTL_SECONDS }
     );
+  }
+
+  private async getPlaybackObject(objectKey: string) {
+    try {
+      return await this.client.send(
+        new GetObjectCommand({
+          Bucket: this.playbackBucket,
+          Key: objectKey
+        })
+      );
+    } catch (error) {
+      if (
+        error instanceof S3ServiceException &&
+        error.$metadata.httpStatusCode === 404
+      ) {
+        throw new NotFoundException("Playback asset was not found");
+      }
+      throw error;
+    }
   }
 
   private async deletePrefix(bucket: string, prefix: string) {

@@ -11,7 +11,7 @@ import {
   Res,
   UseGuards
 } from "@nestjs/common";
-import { Type } from "class-transformer";
+import { Transform, Type } from "class-transformer";
 import {
   IsIn,
   IsInt,
@@ -33,6 +33,9 @@ import {
 import { VideosService } from "./videos.service";
 
 class CompleteVideoUploadDto {
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === "string" ? value.trim() : value
+  )
   @IsString()
   @MinLength(1)
   @MaxLength(200)

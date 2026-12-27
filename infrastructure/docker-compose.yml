@@ -28,7 +28,7 @@ services:
       retries: 20
 
   minio:
-    image: minio/minio:latest
+    image: ${MINIO_IMAGE:-minio/minio:latest}
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-minioadmin}
@@ -45,7 +45,7 @@ services:
       retries: 20
 
   minio-init:
-    image: minio/mc:latest
+    image: ${MINIO_MC_IMAGE:-minio/mc:latest}
     depends_on:
       minio:
         condition: service_healthy
@@ -56,13 +56,14 @@ services:
       mc mb --ignore-existing "local/$$S3_OUTPUT_BUCKET" &&
       mc anonymous set none "local/$$S3_BUCKET" &&
       mc anonymous set none "local/$$S3_OUTPUT_BUCKET" &&
-      mc cors set "local/$$S3_BUCKET" /config/cors.json &&
-      mc cors set "local/$$S3_OUTPUT_BUCKET" /config/cors.json
+      (mc cors set "local/$$S3_BUCKET" /config/cors.json &&
+      mc cors set "local/$$S3_OUTPUT_BUCKET" /config/cors.json ||
+      echo "Bucket CORS is not supported by this server; using its default policy")
     environment:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-minioadmin}
       MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-minioadminsecret}
       S3_BUCKET: ${S3_BUCKET:-video-platform}
-      S3_OUTPUT_BUCKET: ${S3_OUTPUT_BUCKET:-${S3_BUCKET:-video-platform}}
+      S3_OUTPUT_BUCKET: ${S3_OUTPUT_BUCKET:-video-platform-processed}
     volumes:
       - ./minio/cors.json:/config/cors.json:ro
 
@@ -77,7 +78,7 @@ services:
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/video_platform?schema=public
       REDIS_URL: redis://redis:6379
       S3_ENDPOINT: http://minio:9000
-      S3_OUTPUT_BUCKET: ${S3_OUTPUT_BUCKET:-${S3_BUCKET:-video-platform}}
+      S3_OUTPUT_BUCKET: ${S3_OUTPUT_BUCKET:-video-platform-processed}
       S3_FORCE_PATH_STYLE: "true"
     depends_on:
       postgres:

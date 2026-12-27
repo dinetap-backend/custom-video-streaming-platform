@@ -1,7 +1,7 @@
 FROM node:20-bookworm-slim
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ffmpeg ca-certificates \
+  && apt-get install -y --no-install-recommends ffmpeg ca-certificates openssl \
   && rm -rf /var/lib/apt/lists/*
 RUN ffmpeg -hide_banner -encoders 2>&1 | grep -Eq 'libx264|libopenh264'
 RUN corepack enable
@@ -21,6 +21,7 @@ RUN pnpm --filter @video-platform/database db:generate
 
 COPY apps/worker/src apps/worker/src
 COPY apps/worker/tsconfig.json apps/worker/tsconfig.json
+COPY packages/shared-types/tsconfig.json packages/shared-types/tsconfig.json
 COPY packages/shared-types/src packages/shared-types/src
 RUN pnpm --filter @video-platform/shared-types build
 RUN pnpm --filter @video-platform/worker build

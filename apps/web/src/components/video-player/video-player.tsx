@@ -19,6 +19,9 @@ export default function VideoPlayer({
 }: VideoPlayerProps) {
   const playerContainer = useRef<HTMLDivElement>(null);
   const posterRef = useRef(poster);
+  const playerRef = useRef<ReturnType<
+    typeof import("video.js").default
+  > | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -27,6 +30,8 @@ export default function VideoPlayer({
     if (videoElement) {
       videoElement.poster = poster ?? "";
     }
+    // Video.js draws its own poster and ignores later changes to the element.
+    playerRef.current?.poster(poster ?? "");
   }, [poster]);
 
   useEffect(() => {
@@ -118,6 +123,7 @@ export default function VideoPlayer({
         preload: "metadata",
         playbackRates: [0.5, 0.75, 1, 1.25, 1.5, 2]
       });
+      playerRef.current = player;
       player.on("error", () => {
         const playerError = player?.error();
         if (playerError) {
@@ -161,6 +167,7 @@ export default function VideoPlayer({
       videoElement.removeEventListener("waiting", handleWaiting);
       videoElement.removeEventListener("ended", handlePause);
       hls?.destroy();
+      playerRef.current = null;
       player?.dispose();
       videoElement.remove();
     };
